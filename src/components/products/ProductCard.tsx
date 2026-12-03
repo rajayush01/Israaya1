@@ -120,7 +120,7 @@ export default function ProductCard({
       </div>
 
       <Link to={`/product/${product.id}`} className="block pt-4">
-        <p className="text-[10px] tracking-label uppercase text-brown/50 mb-1">{product.collection}</p>
+        {/* <p className="text-[10px] tracking-label uppercase text-brown/50 mb-1">{product.collection}</p> */}
         <p className="font-display text-lg leading-snug">{product.name}</p>
         <p className="text-sm text-charcoal/70 mt-1 flex items-baseline gap-2">
           <span>₹{product.price.toLocaleString('en-IN')}</span>
