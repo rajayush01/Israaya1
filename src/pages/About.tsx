@@ -190,7 +190,7 @@
 //           </Fade>
 
 //           <Fade p={p} from={at(40)} to={at(70)}>
-//             <h2 className="font-display text-[8vw] leading-[1.05] text-charcoal md:text-[3.2vw]">
+//             <h2 className="font-display text-[6vw] leading-[1.12] text-charcoal md:text-[1.9vw]">
 //               {title}
 //             </h2>
 //           </Fade>
@@ -247,7 +247,7 @@
 //         <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-black/30" />
 //         <div className="absolute inset-0 flex items-end px-6 pb-14 md:items-center md:px-16 md:pb-0 lg:px-24">
 //           <Fade p={p} from={at(75)} to={at(115)}>
-//             <blockquote className="max-w-4xl font-display text-[7vw] italic leading-[1.15] text-white md:text-[3.4vw]">
+//             <blockquote className="max-w-4xl font-display text-[5.2vw] italic leading-[1.2] text-white md:text-[2vw]">
 //               &ldquo;Indian artists and Indian ideas have shaped the world for centuries
 //               without ever being given full credit for it. Israaya exists to change that, one
 //               piece at a time.&rdquo;
@@ -284,7 +284,7 @@
 //           <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
 //           <div className="absolute bottom-8 left-6 right-6 md:bottom-14 md:left-12">
 //             <Fade p={p} from={at(105)} to={at(140)}>
-//               <h2 className="font-display text-[13vw] leading-[0.95] text-white md:text-[6.5vw]">
+//               <h2 className="font-display text-[9vw] leading-[1.05] text-white md:text-[3.4vw]">
 //                 Made in India,
 //                 <br />
 //                 made for the world.
@@ -336,7 +336,7 @@
 //   <div className="space-y-5 md:space-y-7">
 //     {items.map((v) => (
 //       <div key={v.title}>
-//         <h3 className="mb-1 font-display text-base leading-snug text-charcoal md:mb-2 md:text-2xl">
+//         <h3 className="mb-1 font-display text-base leading-snug text-charcoal md:mb-2 md:text-xl">
 //           {v.title}
 //         </h3>
 //         <p>{v.body}</p>
@@ -459,7 +459,7 @@
 //             <p className="mb-3 text-[11px] uppercase tracking-[0.35em] text-white/80">
 //               The New Language of Indian Wear
 //             </p>
-//             <h1 className="font-display text-[16vw] leading-[0.9] text-white md:text-[8vw]">
+//             <h1 className="font-display text-[10vw] leading-[1] text-white md:text-[4vw]">
 //               Israaya
 //             </h1>
 //           </div>
@@ -861,7 +861,7 @@ function Chapter({
             </Fade>
 
             <Fade p={p} from={at(15)} to={at(45)}>
-              <h2 className="font-display text-[8vw] leading-[1.05] text-charcoal md:text-[3.2vw]">
+              <h2 className="font-display text-[6vw] leading-[1.12] text-charcoal md:text-[1.9vw]">
                 {title}
               </h2>
             </Fade>
@@ -926,7 +926,7 @@ function QuoteBand() {
         <div className="absolute inset-0 flex items-end px-6 pb-14 md:items-center md:px-16 md:pb-0 lg:px-24">
           <motion.div style={{ opacity: exitOpacity }}>
             <Fade p={p} from={at(30)} to={at(70)}>
-              <blockquote className="max-w-4xl font-display text-[7vw] italic leading-[1.15] text-white md:text-[3.4vw]">
+              <blockquote className="max-w-4xl font-display text-[5.2vw] italic leading-[1.2] text-white md:text-[2vw]">
                 &ldquo;Indian artists and Indian ideas have shaped the world for
                 centuries without ever being given full credit for it. Israaya
                 exists to change that, one piece at a time.&rdquo;
@@ -969,7 +969,7 @@ function ClosingCard() {
           <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
           <div className="absolute bottom-8 left-6 right-6 md:bottom-14 md:left-12">
             <Fade p={p} from={at(35)} to={at(75)}>
-              <h2 className="font-display text-[13vw] leading-[0.95] text-white md:text-[6.5vw]">
+              <h2 className="font-display text-[9vw] leading-[1.05] text-white md:text-[3.4vw]">
                 Made in India,
                 <br />
                 made for the world.
@@ -1022,7 +1022,7 @@ const valueBeat = (items: typeof VALUES) => (
   <div className="space-y-5 md:space-y-7">
     {items.map((v) => (
       <div key={v.title}>
-        <h3 className="mb-1 font-display text-base leading-snug text-charcoal md:mb-2 md:text-2xl">
+        <h3 className="mb-1 font-display text-base leading-snug text-charcoal md:mb-2 md:text-xl">
           {v.title}
         </h3>
         <p>{v.body}</p>
@@ -1148,7 +1148,7 @@ export default function About() {
             <p className="mb-3 text-[11px] uppercase tracking-[0.35em] text-white/80">
               The New Language of Indian Wear
             </p>
-            <h1 className="font-display text-[16vw] leading-[0.9] text-white md:text-[8vw]">
+            <h1 className="font-display text-[10vw] leading-[1] text-white md:text-[4vw]">
               Israaya
             </h1>
           </div>

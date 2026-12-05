@@ -161,7 +161,7 @@
 //         <RevealText
 //           delay={0.1}
 //           as="h2"
-//           className="font-display text-[10vw] md:text-[3vw] leading-[0.98] mt-4 max-w-4xl"
+//           className="font-display text-[6.5vw] md:text-[1.9vw] leading-[1.1] mt-4 max-w-4xl"
 //         >
 //           Worn with love.
 //           <br />
@@ -384,7 +384,7 @@ const testimonials = [
 
 export default function Testimonials() {
   return (
-    <section className="py-16 md:py-24 lg:py-36 bg-cream overflow-hidden">
+    <section className="cv-auto py-14 md:py-20 lg:py-28 bg-cream overflow-hidden">
       <style>{`
         @keyframes testimonial-scroll {
           from {
@@ -409,8 +409,8 @@ export default function Testimonials() {
  /* Mobile */
 .testimonial-card {
   position: relative;
-  width: 320px;
-  min-height: 340px;
+  width: 250px;
+  min-height: 240px;
   flex-shrink: 0;
   transition: transform 700ms cubic-bezier(.2,.7,.2,1);
 }
@@ -418,24 +418,24 @@ export default function Testimonials() {
 /* Tablet */
 @media (min-width: 768px) {
   .testimonial-card {
-    width: 400px;
-    min-height: 380px;
+    width: 290px;
+    min-height: 260px;
   }
 }
 
 /* Desktop */
 @media (min-width: 1280px) {
   .testimonial-card {
-    width: 460px;
-    min-height: 400px;
+    width: 330px;
+    min-height: 280px;
   }
 }
 
 /* Large desktop */
 @media (min-width: 1600px) {
   .testimonial-card {
-    width: 480px;
-    min-height: 400px;
+    width: 340px;
+    min-height: 280px;
   }
 }
 
@@ -518,7 +518,7 @@ export default function Testimonials() {
         <RevealText
           delay={0.1}
           as="h2"
-          className="font-display text-[10vw] md:text-[3vw] leading-[0.98] mt-4 max-w-4xl"
+          className="font-display text-[6.5vw] md:text-[1.9vw] leading-[1.1] mt-4 max-w-4xl"
         >
           Worn with love.
           <br />
@@ -534,19 +534,19 @@ export default function Testimonials() {
       </div>
 
       {/* Carousel */}
-      <div className="testimonial-carousel relative mt-12 md:mt-20">
+      <div className="testimonial-carousel relative mt-10 md:mt-14">
         <div className="testimonial-track gap-4 md:gap-6 lg:gap-8 px-5 md:px-10">
           {/* Original cards */}
           {testimonials.map((t, i) => (
             <article
               key={`original-${i}`}
-              className="testimonial-card group flex flex-col justify-between bg-white p-5 md:p-7 lg:p-8"
+              className="testimonial-card group flex flex-col justify-between bg-white p-4 md:p-5 lg:p-6"
             >
               {/* Outer frame */}
               <div className="absolute inset-0 border border-brown/20 pointer-events-none" />
 
               {/* Stitched frame */}
-              <div className="testimonial-stitch absolute inset-[12px] md:inset-[15px] pointer-events-none" />
+              <div className="testimonial-stitch absolute inset-[9px] md:inset-[11px] pointer-events-none" />
 
               {/* Corner ornaments */}
               <span className="testimonial-ornament ornament-tl top-2 left-2">
@@ -569,23 +569,23 @@ export default function Testimonials() {
               <div className="relative z-10">
                 <span
                   aria-hidden="true"
-                  className="block font-display text-5xl md:text-6xl text-brown/20 leading-[0.7] transition-colors duration-500 group-hover:text-brown/40"
+                  className="block font-display text-3xl md:text-4xl text-brown/20 leading-[0.7] transition-colors duration-500 group-hover:text-brown/40"
                 >
                   “
                 </span>
 
-                <blockquote className="font-display text-base md:text-xl lg:text-2xl leading-relaxed text-brown/90 mt-3">
+                <blockquote className="font-display text-[13px] md:text-sm lg:text-base leading-relaxed text-brown/90 mt-2">
                   {t.quote}
                 </blockquote>
               </div>
 
               {/* Customer */}
-              <div className="relative z-10 mt-6 pt-4 border-t border-brown/15 flex items-end justify-between">
+              <div className="relative z-10 mt-4 pt-3 border-t border-brown/15 flex items-end justify-between">
                 <div className="flex items-center gap-3">
                   <img
                     src={t.image}
                     alt={t.name}
-                    className="w-10 h-10 md:w-11 md:h-11 rounded-full object-cover"
+                    className="w-8 h-8 md:w-9 md:h-9 rounded-full object-cover"
                   />
 
                   <div>
@@ -599,7 +599,7 @@ export default function Testimonials() {
                   </div>
                 </div>
 
-                <span className="font-display text-xl md:text-2xl text-brown/30 transition-transform duration-500 group-hover:translate-x-1">
+                <span className="font-display text-lg text-brown/30 transition-transform duration-500 group-hover:translate-x-1">
                   ↗
                 </span>
               </div>
@@ -611,13 +611,13 @@ export default function Testimonials() {
             <article
               key={`duplicate-${i}`}
               aria-hidden="true"
-              className="testimonial-card group flex flex-col justify-between bg-cream p-5 md:p-7 lg:p-8"
+              className="testimonial-card group flex flex-col justify-between bg-cream p-4 md:p-5 lg:p-6"
             >
               {/* Outer frame */}
               <div className="absolute inset-0 border border-brown/20 pointer-events-none" />
 
               {/* Stitched frame */}
-              <div className="testimonial-stitch absolute inset-[12px] md:inset-[15px] pointer-events-none" />
+              <div className="testimonial-stitch absolute inset-[9px] md:inset-[11px] pointer-events-none" />
 
               {/* Corner ornaments */}
               <span className="testimonial-ornament ornament-tl top-2 left-2">
@@ -640,23 +640,23 @@ export default function Testimonials() {
               <div className="relative z-10">
                 <span
                   aria-hidden="true"
-                  className="block font-display text-5xl md:text-6xl text-brown/20 leading-[0.7] transition-colors duration-500 group-hover:text-brown/40"
+                  className="block font-display text-3xl md:text-4xl text-brown/20 leading-[0.7] transition-colors duration-500 group-hover:text-brown/40"
                 >
                   “
                 </span>
 
-                <blockquote className="font-display text-base md:text-xl lg:text-2xl leading-relaxed text-brown/90 mt-3">
+                <blockquote className="font-display text-[13px] md:text-sm lg:text-base leading-relaxed text-brown/90 mt-2">
                   {t.quote}
                 </blockquote>
               </div>
 
               {/* Customer */}
-              <div className="relative z-10 mt-6 pt-4 border-t border-brown/15 flex items-end justify-between">
+              <div className="relative z-10 mt-4 pt-3 border-t border-brown/15 flex items-end justify-between">
                 <div className="flex items-center gap-3">
                   <img
                     src={t.image}
                     alt=""
-                    className="w-10 h-10 md:w-11 md:h-11 rounded-full object-cover"
+                    className="w-8 h-8 md:w-9 md:h-9 rounded-full object-cover"
                   />
 
                   <div>
@@ -670,7 +670,7 @@ export default function Testimonials() {
                   </div>
                 </div>
 
-                <span className="font-display text-xl md:text-2xl text-brown/30">
+                <span className="font-display text-lg text-brown/30">
                   ↗
                 </span>
               </div>

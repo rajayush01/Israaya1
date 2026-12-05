@@ -37,7 +37,7 @@ export default function CampaignVideo() {
           <RevealText
             as="h2"
             delay={0.1}
-            className="font-display text-softwhite text-[11vw] md:text-[4.2vw] leading-none tracking-tight"
+            className="font-display text-softwhite text-[7vw] md:text-[2.4vw] leading-tight tracking-tight"
           >
             Israaya
           </RevealText>

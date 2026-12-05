@@ -1,4 +1,4 @@
-import { API_BASE } from '@/lib/catalog'
+import { ApiError, api } from '@/lib/auth'
 import { SITE } from '@/lib/siteInfo'
 import { formatINR, type CartItem } from '@/lib/store'
 
@@ -63,75 +63,89 @@ export function validate(form: CheckoutForm): CheckoutErrors {
 }
 
 /**
- * Order contract expected from the backend (adjust to your API):
- *   POST {API_BASE}/storefront/orders
- *   -> 201 { data: { orderNumber: string } }
- * The server must re-price every line from its own catalog; `unitPrice` is informational only.
+ * Orders go to the Israaya backend: POST {API_BASE}/orders/checkout with the customer's bearer token.
+ * The server re-prices every line from its own catalog and checks stock, so `unitPrice` is informational only.
  */
 export type OrderPayload = {
-  customer: { name: string; email: string; phone: string }
   shippingAddress: {
-    line1: string
-    line2: string
+    name: string
+    phone: string
+    addressLine1: string
+    addressLine2: string
     city: string
     state: string
-    pin: string
     country: string
+    pincode: string
   }
-  items: { productSlug: string; variantId?: string; name: string; size: string; quantity: number; unitPrice: number }[]
-  subtotal: number
+  items: { productSlug: string; productDbId?: string; variantId?: string; name: string; size: string; quantity: number }[]
   notes: string
 }
 
-export function buildPayload(form: CheckoutForm, items: CartItem[], subtotal: number): OrderPayload {
+export function buildPayload(form: CheckoutForm, items: CartItem[]): OrderPayload {
   return {
-    customer: { name: form.fullName.trim(), email: form.email.trim(), phone: form.phone.trim() },
     shippingAddress: {
-      line1: form.address1.trim(),
-      line2: form.address2.trim(),
+      name: form.fullName.trim(),
+      phone: form.phone.trim(),
+      addressLine1: form.address1.trim(),
+      addressLine2: form.address2.trim(),
       city: form.city.trim(),
       state: form.state.trim(),
-      pin: form.pin.trim(),
       country: form.country.trim(),
+      pincode: form.pin.trim(),
     },
     items: items.map((i) => ({
       productSlug: i.productId,
+      productDbId: i.productDbId,
       variantId: i.variantId,
       name: i.name,
       size: i.size,
       quantity: i.quantity,
-      unitPrice: i.price,
     })),
-    subtotal,
     notes: form.notes.trim(),
   }
 }
 
 export class OrderError extends Error {}
 
-export async function submitOrder(payload: OrderPayload): Promise<{ orderNumber: string }> {
-  const controller = new AbortController()
-  const timeout = window.setTimeout(() => controller.abort(), 15000)
+type StorefrontProduct = { _id?: string; defaultVariant?: { _id?: string } | string; variants?: { _id?: string }[] }
+
+/** Bags saved before sign-in existed only know the product slug; look the real ids up from the catalog. */
+async function resolveIds(item: OrderPayload['items'][number]) {
+  if (item.productDbId && item.variantId) return { productId: item.productDbId, variantId: item.variantId }
   try {
-    const response = await fetch(`${API_BASE}/storefront/orders`, {
+    const res = await api<{ data: StorefrontProduct }>(`/storefront/products/${encodeURIComponent(item.productSlug)}`)
+    const product = res.data
+    const fallbackVariant =
+      (typeof product.defaultVariant === 'object' ? product.defaultVariant?._id : product.defaultVariant) || product.variants?.[0]?._id
+    const productId = item.productDbId || product._id
+    const variantId = item.variantId || fallbackVariant
+    if (productId && variantId) return { productId: String(productId), variantId: String(variantId) }
+  } catch {
+    /* handled below */
+  }
+  throw new OrderError(`“${item.name}” is not available for online ordering right now. Please remove it from your bag or order on WhatsApp.`)
+}
+
+export async function submitOrder(payload: OrderPayload): Promise<{ orderNumber: string; total?: number }> {
+  try {
+    const items = await Promise.all(
+      payload.items.map(async (item) => ({ ...(await resolveIds(item)), size: item.size, quantity: item.quantity })),
+    )
+    const body = await api<{ data?: { orderNumber?: string; totalAmount?: number } }>('/orders/checkout', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
+      auth: true,
+      body: { items, shippingAddress: payload.shippingAddress, paymentMethod: 'COD', notes: payload.notes },
     })
-    const body = await response.json().catch(() => ({}))
-    if (!response.ok) {
-      throw new OrderError(body?.message || `The order service returned ${response.status}.`)
-    }
-    const data = body?.data ?? body
-    const orderNumber = String(data?.orderNumber || data?.orderId || data?._id || '')
+    const orderNumber = String(body?.data?.orderNumber || '')
     if (!orderNumber) throw new OrderError('The order was sent but no order number came back.')
-    return { orderNumber }
+    return { orderNumber, total: body.data?.totalAmount }
   } catch (error) {
     if (error instanceof OrderError) throw error
-    throw new OrderError('We could not reach the order service. Please check your connection and try again.')
-  } finally {
-    window.clearTimeout(timeout)
+    if (error instanceof ApiError) {
+      if (error.status === 401) throw new OrderError('Your session has expired. Please sign in again to place your order.')
+      throw new OrderError(error.message)
+    }
+    throw new OrderError('Something went wrong while placing your order. Please try again.')
   }
 }
 

@@ -38,7 +38,7 @@ export default function CollectionDetail() {
           <RevealText className="text-[10px] tracking-label uppercase text-softwhite/70 mb-4">
             {collection.chapter}
           </RevealText>
-          <RevealText as="h1" delay={0.1} className="font-display text-softwhite text-[13vw] md:text-[6vw] leading-[0.92]">
+          <RevealText as="h1" delay={0.1} className="font-display text-softwhite text-[9vw] md:text-[3.2vw] leading-[1.05]">
             {collection.name}
           </RevealText>
           <RevealText delay={0.2} className="italic font-display text-lg text-champagne mt-4">
@@ -49,9 +49,9 @@ export default function CollectionDetail() {
 
       <div className="max-w-[1600px] mx-auto px-6 md:px-10 py-20 md:py-28">
         <RevealText className="max-w-2xl mx-auto text-center text-brown/80 leading-relaxed mb-16 text-base md:text-lg">
-          <span className="font-display text-5xl md:text-6xl leading-none align-[-0.3em] mr-1 text-brown/40">&ldquo;</span>
+          <span className="font-display text-3xl md:text-4xl leading-none align-[-0.3em] mr-1 text-brown/40">&ldquo;</span>
           {collection.description}
-          <span className="font-display text-5xl md:text-6xl leading-none align-[-0.3em] ml-1 text-brown/40">&rdquo;</span>
+          <span className="font-display text-3xl md:text-4xl leading-none align-[-0.3em] ml-1 text-brown/40">&rdquo;</span>
         </RevealText>
 
         {pieces.length > 0 && (

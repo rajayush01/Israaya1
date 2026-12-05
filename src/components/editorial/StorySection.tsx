@@ -9,7 +9,7 @@
 //       <RevealText>
 //         <SectionLabel>The Stories We Wear</SectionLabel>
 //       </RevealText>
-//       <RevealText as="h2" delay={0.1} className="font-display text-[9vw] md:text-[3vw] mt-3 mb-14 leading-[0.98]">
+//       <RevealText as="h2" delay={0.1} className="font-display text-[6.5vw] md:text-[1.9vw] mt-3 mb-14 leading-[1.1]">
 //         Told through every chapter.
 //       </RevealText>
 
@@ -77,7 +77,7 @@ export default function StorySection() {
       <RevealText>
         <SectionLabel>The Stories We Wear</SectionLabel>
       </RevealText>
-      <RevealText as="h2" delay={0.1} className="font-display text-[9vw] md:text-[3vw] mt-3 mb-14 leading-[0.98]">
+      <RevealText as="h2" delay={0.1} className="font-display text-[6.5vw] md:text-[1.9vw] mt-3 mb-14 leading-[1.1]">
         Pieces with a story.
       </RevealText>
 

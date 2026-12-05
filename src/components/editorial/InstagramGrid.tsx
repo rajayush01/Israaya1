@@ -28,7 +28,7 @@ export default function InstagramGrid() {
             <RevealText
               as="h2"
               delay={0.1}
-              className="font-display text-[9vw] md:text-[3.4vw] mt-3 leading-[0.98]"
+              className="font-display text-[6.5vw] md:text-[1.9vw] mt-3 leading-[1.1]"
             >
               @{INSTAGRAM_HANDLE}
             </RevealText>

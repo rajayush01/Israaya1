@@ -56,7 +56,7 @@ export default function NewsletterPopup() {
               <p className="text-[10px] tracking-label uppercase text-brown/50 mb-3">
                 Join the House
               </p>
-              <h3 className="font-display text-3xl md:text-4xl leading-[1.05] mb-4">
+              <h3 className="font-display text-xl md:text-2xl leading-[1.15] mb-4">
                 Be the first to know
               </h3>
               <p className="text-sm text-brown/70 leading-relaxed mb-8 max-w-xs">

@@ -31,6 +31,7 @@ type ProductWithVariants = CatalogProduct & {
 }
 
 const accordions = [
+  { title: 'Description', key: 'description' as const },
   { title: 'Fabric & Craft', key: 'fabricCraft' as const },
   { title: 'Fit & Sizing', key: 'fit' as const },
   { title: 'Care', key: 'care' as const },
@@ -38,12 +39,23 @@ const accordions = [
   { title: 'Returns', key: 'returns' as const },
 ]
 
+/** One-line summary shown beside the price; the full write-up lives under "The Details". */
+function shortLine(p: { tagline?: string; description: string }) {
+  if (p.tagline) return p.tagline
+  const text = (p.description || '').replace(/\s+/g, ' ').trim()
+  if (!text) return ''
+  const first = text.split(/(?<=[.!?])\s/)[0]
+  if (first.length <= 120) return first
+  const cut = first.slice(0, 117).replace(/\s+\S*$/, '')
+  return `${cut}…`
+}
+
 export default function Product() {
   const { id } = useParams()
   const { products, loading } = useCatalog()
   const product = products.find((p) => p.id === id) as ProductWithVariants | undefined
   const [size, setSize] = useState<string | null>(null)
-  const [open, setOpen] = useState<string | null>('fabricCraft')
+  const [open, setOpen] = useState<string | null>('description')
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false)
   const { addToCart, toggleWishlist, wishlist } = useStore()
   const [selectedVariantId, setSelectedVariantId] = useState<string | undefined>()
@@ -80,6 +92,7 @@ export default function Product() {
   const unavailable = Boolean(selectedVariant) && sizes.length === 0
 
   const accordionContent: Record<string, React.ReactNode> = {
+    description: product.description || 'Please contact us for more details about this piece.',
     fabricCraft: product.fabric || product.craft || 'Please contact us for fabric and craftsmanship details.',
     fit: product.fit,
     care: (
@@ -112,7 +125,7 @@ export default function Product() {
       <div className="max-w-[1600px] mx-auto px-6 md:px-10 grid md:grid-cols-2 gap-10 md:gap-16">
         {/* Gallery */}
         <RevealText>
-          <ProductGallery images={activeProduct?.images || product.images} videos={activeProduct?.videos} name={product.name} />
+          <ProductGallery key={selectedVariant?.id ?? product.id} images={activeProduct?.images || product.images} videos={activeProduct?.videos} name={product.name} />
         </RevealText>
 
         {/* Info */}
@@ -120,7 +133,7 @@ export default function Product() {
           <p className="text-[10px] tracking-label uppercase text-brown/50 mb-2">
             {product.collection}{product.chapter ? ` · ${product.chapter}` : ''}
           </p>
-          <h1 className="font-display text-4xl md:text-5xl mb-1">{product.name}</h1>
+          <h1 className="font-display text-2xl md:text-3xl mb-1">{product.name}</h1>
           <p className="text-[11px] tracking-label uppercase text-brown/50 mb-3">{activeProduct?.color}</p>
           {product.variants && product.variants.length > 1 && (
             <div className="flex flex-wrap gap-2 mb-5" aria-label="Choose a color">
@@ -151,7 +164,7 @@ export default function Product() {
           </p>
 
           <p className="text-sm text-brown/80 leading-relaxed mb-8 max-w-md">
-            {product.description}
+            {shortLine(product)}
           </p>
 
           <div className="mb-6">

@@ -18,7 +18,7 @@ export default function StoryDetail() {
         <RevealText className="text-[10px] tracking-label uppercase text-brown/50 mb-4">
           {story.chapter}
         </RevealText>
-        <RevealText as="h1" delay={0.1} className="font-display text-[12vw] md:text-[5vw] leading-[0.95]">
+        <RevealText as="h1" delay={0.1} className="font-display text-[8vw] md:text-[2.6vw] leading-[1.05]">
           {story.title}
         </RevealText>
       </div>

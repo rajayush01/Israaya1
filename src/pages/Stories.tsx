@@ -5,7 +5,7 @@ import { stories } from '@/data/collections'
 export default function Stories() {
   return (
     <div className="pt-32 md:pt-40 pb-24 max-w-[1600px] mx-auto px-6 md:px-10">
-      <RevealText as="h1" className="font-display text-[11vw] md:text-[4.5vw] leading-[0.95] mb-16">
+      <RevealText as="h1" className="font-display text-[8vw] md:text-[2.4vw] leading-[1.05] mb-16">
         The Stories We Wear
       </RevealText>
 

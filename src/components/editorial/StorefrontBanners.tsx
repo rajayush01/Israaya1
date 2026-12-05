@@ -19,7 +19,7 @@ export default function StorefrontBanners() {
             <img src={popupBanner.image} alt={popupBanner.title} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
             <div className="absolute inset-0 bg-gradient-to-r from-charcoal/70 via-charcoal/25 to-transparent" />
             <div className="relative z-10 min-h-[320px] md:min-h-[520px] max-w-2xl flex flex-col items-start justify-end p-8 md:p-16 text-softwhite">
-              <h2 className="font-display text-4xl md:text-6xl leading-tight">{popupBanner.title}</h2>
+              <h2 className="font-display text-2xl md:text-4xl leading-tight">{popupBanner.title}</h2>
               {popupBanner.subtitle && <p className="mt-4 max-w-lg text-sm md:text-base text-softwhite/80">{popupBanner.subtitle}</p>}
               {popupBanner.buttonLink.startsWith('http') ? (
                 <a href={popupBanner.buttonLink} className="mt-7 text-xs tracking-label uppercase underline-reveal">{popupBanner.buttonText}</a>

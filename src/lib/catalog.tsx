@@ -65,6 +65,7 @@ function mapProduct(value: unknown): Product {
 
   return {
     id: slug,
+    dbId: raw._id ? String(raw._id) : undefined,
     name: title,
     collection: nameOf(subCategory, nameOf(category, 'Israaya')),
     chapter: '',

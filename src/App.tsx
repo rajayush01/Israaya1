@@ -63,6 +63,11 @@
 
 //   useSmoothScroll()
 
+  // Validate a saved sign-in once on start; an expired token signs the shopper out quietly.
+  useEffect(() => {
+    if (useAuth.getState().token) refreshProfile().catch(() => undefined)
+  }, [])
+
 //   useEffect(() => {
 //     // 1) the loader waits for the hero to be decoded, 2) then everything else warms up in the background
 //     preloadCritical().then(() => {
@@ -91,12 +96,12 @@
 
 
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 
 import useSmoothScroll from '@/hooks/useSmoothScroll'
-import { preloadCritical, preloadRest } from '@/lib/preload'
+import { preloadCritical, preloadRest, whenIdle } from '@/lib/preload'
 
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
@@ -106,27 +111,30 @@ import NewsletterPopup from '@/components/shop/NewsletterPopup'
 import Loader from '@/components/ui/Loader'
 
 import Home from '@/pages/Home'
-import Shop from '@/pages/Shop'
-import Product from '@/pages/Product'
-import Collections from '@/pages/Collections'
-import CollectionDetail from '@/pages/CollectionDetail'
-import Stories from '@/pages/Stories'
-import StoryDetail from '@/pages/StoryDetail'
-import About from '@/pages/About'
-import Contact from '@/pages/Contact'
-import FAQs from '@/pages/FAQ'
-import Shipping from '@/pages/Shipping'
-import Returns from '@/pages/Returns'
-import FAQ from '@/pages/FAQ'
-import Privacy from '@/pages/Privacy'
-import Terms from '@/pages/Terms'
-import Checkout from '@/pages/Checkout'
-import CheckoutSuccess from '@/pages/CheckoutSuccess'
+const Shop = lazy(() => import('@/pages/Shop'))
+const Product = lazy(() => import('@/pages/Product'))
+const Collections = lazy(() => import('@/pages/Collections'))
+const CollectionDetail = lazy(() => import('@/pages/CollectionDetail'))
+const Stories = lazy(() => import('@/pages/Stories'))
+const StoryDetail = lazy(() => import('@/pages/StoryDetail'))
+const About = lazy(() => import('@/pages/About'))
+const Contact = lazy(() => import('@/pages/Contact'))
+const FAQs = lazy(() => import('@/pages/FAQ'))
+const Shipping = lazy(() => import('@/pages/Shipping'))
+const Returns = lazy(() => import('@/pages/Returns'))
+const FAQ = FAQs
+const Privacy = lazy(() => import('@/pages/Privacy'))
+const Terms = lazy(() => import('@/pages/Terms'))
+const Login = lazy(() => import('@/pages/Login'))
+const Account = lazy(() => import('@/pages/Account'))
+const Checkout = lazy(() => import('@/pages/Checkout'))
+const CheckoutSuccess = lazy(() => import('@/pages/CheckoutSuccess'))
 import { CatalogProvider } from '@/lib/catalog'
+import { refreshProfile, useAuth } from '@/lib/auth'
 
 function PageTransition({ children }: { children: ReactNode }) {
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0 }}
       animate={{
         opacity: 1,
@@ -143,8 +151,8 @@ function PageTransition({ children }: { children: ReactNode }) {
         },
       }}
     >
-      {children}
-    </motion.div>
+      <Suspense fallback={<div className="min-h-[70vh]" />}>{children}</Suspense>
+    </m.div>
   )
 }
 
@@ -218,6 +226,14 @@ function AnimatedRoutes() {
           element={<PageTransition><Terms /></PageTransition>}
         />
         <Route
+          path="/login"
+          element={<PageTransition><Login /></PageTransition>}
+        />
+        <Route
+          path="/account"
+          element={<PageTransition><Account /></PageTransition>}
+        />
+        <Route
           path="/checkout"
           element={<PageTransition><Checkout /></PageTransition>}
         />
@@ -245,6 +261,10 @@ function App() {
 
         setAssetsReady(true)
         void preloadRest()
+        whenIdle(() => {
+          void import('@/pages/Shop')
+          void import('@/pages/Product')
+        })
       })
       .catch((error) => {
         console.error('Failed to preload critical assets:', error)

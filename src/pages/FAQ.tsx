@@ -223,7 +223,7 @@ export default function FAQ() {
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, delay: 0.2, ease: [0.25, 1, 0.5, 1] }}
-              className="font-display text-5xl sm:text-6xl xl:text-7xl leading-[1.02]"
+              className="font-display text-3xl sm:text-4xl xl:text-5xl leading-[1.08]"
             >
               Frequently
               <br />

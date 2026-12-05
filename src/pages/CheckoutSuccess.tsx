@@ -15,7 +15,7 @@ export default function CheckoutSuccess() {
           <Check size={22} strokeWidth={1.4} />
         </div>
         <p className="text-[10px] tracking-label uppercase text-brown/50 mb-3">Order placed</p>
-        <h1 className="font-display text-4xl md:text-5xl mb-6">Thank you, {order.name.split(' ')[0]}</h1>
+        <h1 className="font-display text-2xl md:text-3xl mb-6">Thank you, {order.name.split(' ')[0]}</h1>
         <p className="text-brown/70 leading-relaxed mb-10">
           Your order <span className="text-charcoal">{order.orderNumber}</span> ({order.itemCount}{' '}
           {order.itemCount === 1 ? 'piece' : 'pieces'}, {formatINR(order.total)}) is with our team. We will

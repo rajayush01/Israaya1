@@ -75,7 +75,7 @@ export default function PolicyLayout({
           <RevealText>
             <p className="text-[10px] sm:text-xs tracking-label uppercase text-burgundy mb-5">{eyebrow}</p>
           </RevealText>
-          <RevealText as="h1" delay={0.05} className="font-display text-[13vw] sm:text-6xl lg:text-7xl leading-[0.98]">
+          <RevealText as="h1" delay={0.05} className="font-display text-[8vw] sm:text-4xl lg:text-5xl leading-[1.05]">
             {title}
           </RevealText>
           {intro && (

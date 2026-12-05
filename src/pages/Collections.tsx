@@ -22,7 +22,7 @@ export default function Collections() {
     <div className="pt-32 md:pt-40 pb-24 max-w-[1600px] mx-auto px-6 md:px-10">
       <RevealText
         as="h1"
-        className="font-display text-[11vw] md:text-[4.5vw] leading-[0.95] mb-16"
+        className="font-display text-[8vw] md:text-[2.4vw] leading-[1.05] mb-16"
       >
         Collections
       </RevealText>
@@ -54,7 +54,7 @@ export default function Collections() {
                   {count > 0 && ` · ${count} ${count === 1 ? 'piece' : 'pieces'}`}
                 </p>
 
-                <p className="font-display text-4xl md:text-5xl mb-4">{c.name}</p>
+                <p className="font-display text-2xl md:text-3xl mb-4">{c.name}</p>
 
                 <p className="text-brown/70 mb-8 max-w-2xl italic font-display text-lg">
                   Nikhaar means the full blossoming of beauty into its most radiant

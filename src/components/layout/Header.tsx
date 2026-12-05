@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { m, AnimatePresence } from 'framer-motion'
 import { Search, User, ShoppingBag, Menu } from 'lucide-react'
 import { selectItemCount, useStore } from '@/lib/store'
+import { useAuth } from '@/lib/auth'
 import MobileMenu from './MobileMenu'
 import logo from '@/assets/ISRAAYA LOGO.svg'
 import logo1 from '@/assets/ISRAAYA MOTIF.svg'
@@ -21,6 +22,7 @@ export default function Header() {
   const setCartOpen = useStore((s) => s.setCartOpen)
   const setSearchOpen = useStore((s) => s.setSearchOpen)
   const itemCount = useStore(selectItemCount)
+  const signedIn = useAuth((s) => Boolean(s.token))
   const { pathname } = useLocation()
   const isHome = pathname === '/'
 
@@ -118,9 +120,13 @@ export default function Header() {
             >
               <Search size={18} strokeWidth={1.3} />
             </button>
-            <button className="hidden sm:inline-flex p-1" aria-label="Account">
-              <User size={18} strokeWidth={1.3} />
-            </button>
+            <Link
+              to={signedIn ? '/account' : '/login'}
+              className="hidden sm:inline-flex p-1"
+              aria-label={signedIn ? 'My account' : 'Sign in'}
+            >
+              <User size={18} strokeWidth={signedIn ? 1.8 : 1.3} />
+            </Link>
             <button
               onClick={() => setCartOpen(true)}
               className="relative p-1"

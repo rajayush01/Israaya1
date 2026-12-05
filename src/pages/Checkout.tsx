@@ -1,7 +1,8 @@
-import { useMemo, useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Lock } from 'lucide-react'
 import RevealText from '@/components/ui/RevealText'
+import { fullNameOf, useAuth } from '@/lib/auth'
 import { formatINR, selectItemCount, selectSubtotal, useStore } from '@/lib/store'
 import {
   EMPTY_FORM,
@@ -57,12 +58,25 @@ export default function Checkout() {
   const setLastOrder = useStore((s) => s.setLastOrder)
   const setCartOpen = useStore((s) => s.setCartOpen)
 
+  const token = useAuth((s) => s.token)
+  const customer = useAuth((s) => s.customer)
   const [form, setForm] = useState<CheckoutForm>(EMPTY_FORM)
   const [errors, setErrors] = useState<CheckoutErrors>({})
   const [touched, setTouched] = useState<Partial<Record<keyof CheckoutForm, boolean>>>({})
   const [submitting, setSubmitting] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
+
+  // Pre-fill contact details from the signed-in account (only into fields still empty).
+  useEffect(() => {
+    if (!customer) return
+    setForm((f) => ({
+      ...f,
+      email: customer.email,
+      phone: f.phone || customer.phone,
+      fullName: f.fullName || fullNameOf(customer),
+    }))
+  }, [customer])
 
   const india = isIndia(form.country)
   const whatsappUrl = useMemo(() => whatsappOrderUrl(form, cart, subtotal), [form, cart, subtotal])
@@ -100,13 +114,13 @@ export default function Checkout() {
     setSubmitting(true)
     setServerError(null)
     try {
-      const { orderNumber } = await submitOrder(buildPayload(form, cart, subtotal))
+      const { orderNumber, total } = await submitOrder(buildPayload(form, cart))
       setLastOrder({
         orderNumber,
         placedAt: new Date().toISOString(),
         email: form.email.trim(),
         name: form.fullName.trim(),
-        total: subtotal,
+        total: total ?? subtotal,
         itemCount,
       })
       clearCart()
@@ -120,7 +134,7 @@ export default function Checkout() {
   if (cart.length === 0) {
     return (
       <div className="pt-40 md:pt-48 pb-24 px-6 text-center">
-        <h1 className="font-display text-4xl md:text-5xl mb-4">Your bag is empty</h1>
+        <h1 className="font-display text-2xl md:text-3xl mb-4">Your bag is empty</h1>
         <p className="text-brown/60 mb-10">Add a piece to begin checkout.</p>
         <Link
           to="/shop"
@@ -132,10 +146,36 @@ export default function Checkout() {
     )
   }
 
+  if (!token) {
+    return (
+      <div className="pt-40 md:pt-48 pb-24 px-6 text-center">
+        <p className="text-[10px] tracking-label uppercase text-brown/60 mb-3">Almost there</p>
+        <h1 className="font-display text-2xl md:text-3xl mb-4">Sign in to place your order</h1>
+        <p className="text-brown/60 mb-10 max-w-md mx-auto leading-relaxed">
+          Your bag is saved. Sign in or create an account so we can track your order and keep you updated.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <Link
+            to="/login?redirect=/checkout"
+            className="bg-charcoal text-softwhite px-10 py-4 text-xs tracking-label uppercase hover:bg-burgundy transition-colors duration-500"
+          >
+            Sign in
+          </Link>
+          <Link
+            to="/login?mode=signup&redirect=/checkout"
+            className="border border-charcoal/25 px-10 py-4 text-xs tracking-label uppercase hover:border-charcoal transition-colors duration-500"
+          >
+            Create account
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="pt-32 md:pt-40 pb-24">
       <div className="max-w-[1200px] mx-auto px-6 md:px-10">
-        <RevealText as="h1" className="font-display text-[11vw] md:text-[4vw] leading-[0.95] mb-12 text-center md:text-left">
+        <RevealText as="h1" className="font-display text-[8vw] md:text-[2.2vw] leading-[1.05] mb-12 text-center md:text-left">
           Checkout
         </RevealText>
 
@@ -147,7 +187,7 @@ export default function Checkout() {
               </h2>
               <div className="grid sm:grid-cols-2 gap-5">
                 <Field label="Email" error={errors.email}>
-                  <input {...bind('email')} type="email" inputMode="email" autoComplete="email" className={inputClass(errors.email)} />
+                  <input {...bind('email')} type="email" inputMode="email" autoComplete="email" readOnly={Boolean(customer)} className={`${inputClass(errors.email)} ${customer ? 'text-brown/60' : ''}`} />
                 </Field>
                 <Field label="Phone / WhatsApp" error={errors.phone}>
                   <input {...bind('phone')} type="tel" inputMode="tel" autoComplete="tel" className={inputClass(errors.phone)} />

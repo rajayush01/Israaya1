@@ -57,7 +57,7 @@ export default function Contact() {
             <RevealText>
               <p className="text-[10px] sm:text-xs tracking-label uppercase text-burgundy mb-5">Customer Care</p>
             </RevealText>
-            <RevealText as="h1" delay={0.05} className="font-display text-[16vw] sm:text-7xl xl:text-8xl leading-[0.95]">
+            <RevealText as="h1" delay={0.05} className="font-display text-[9vw] sm:text-4xl xl:text-5xl leading-[1.05]">
               Contact
             </RevealText>
 
@@ -101,14 +101,14 @@ export default function Contact() {
             <div className="rounded-sm border border-charcoal/10 bg-softwhite/60 p-6 sm:p-10 xl:p-12">
               {submitted ? (
                 <div className="py-14 sm:py-20 text-center">
-                  <p className="font-display text-4xl sm:text-5xl mb-4">Thank you.</p>
+                  <p className="font-display text-2xl sm:text-3xl mb-4">Thank you.</p>
                   <p className="text-sm text-brown/65 max-w-sm mx-auto leading-relaxed">
                     We've received your message and will be in touch within two business days.
                   </p>
                 </div>
               ) : (
                 <form onSubmit={submit} noValidate>
-                  <h2 className="font-display text-3xl sm:text-4xl mb-2">Send us a message</h2>
+                  <h2 className="font-display text-xl sm:text-2xl mb-2">Send us a message</h2>
                   <p className="text-sm text-brown/60 mb-8 sm:mb-10">
                     Choose a topic if it helps, then tell us how we can help.
                   </p>

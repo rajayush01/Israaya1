@@ -11,6 +11,15 @@ import App from './App.tsx'
 
 installImageFallback()
 
+// Open connections to the image hosts early so the first photos start downloading sooner.
+for (const href of ['https://wsrv.nl', 'https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev']) {
+  const link = document.createElement('link')
+  link.rel = 'preconnect'
+  link.href = href
+  link.crossOrigin = ''
+  document.head.appendChild(link)
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>

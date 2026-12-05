@@ -1,6 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Search, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import RevealText from '@/components/ui/RevealText'
 import CatalogGrid from '@/components/products/CatalogGrid'
 import { useCatalog } from '@/lib/catalog'
@@ -83,11 +84,13 @@ export default function Shop() {
   }, [products, index, deferredQuery, active, sort])
 
   const searching = deferredQuery.trim().length > 0
+  // Autumn/Winter '26/'27 isn't live yet: that tab shows a coming-soon note instead of products.
+  const comingSoon = active === 'aw-26-27'
 
   return (
     <div className="pt-32 md:pt-40 pb-24">
       <div className="max-w-[1600px] mx-auto px-6 md:px-10 flex flex-col items-center text-center">
-        <RevealText as="h1" className="font-display text-[11vw] md:text-[4.5vw] leading-[0.95] mb-10">
+        <RevealText as="h1" className="font-display text-[8vw] md:text-[2.4vw] leading-[1.05] mb-10">
           All Pieces
         </RevealText>
 
@@ -109,6 +112,7 @@ export default function Shop() {
           ))}
         </div>
 
+        {!comingSoon && (
         <div className="w-full flex flex-col-reverse md:flex-row md:items-center md:justify-between gap-4 border-y border-charcoal/10 py-4 mb-14">
           <label className="relative flex items-center w-full md:max-w-xs">
             <Search size={14} strokeWidth={1.4} className="absolute left-0 text-brown/50" />
@@ -154,9 +158,25 @@ export default function Shop() {
             </div>
           </div>
         </div>
+        )}
       </div>
 
       <div className="max-w-[1600px] mx-auto px-6 md:px-10">
+        {comingSoon ? (
+          <div className="flex flex-col items-center text-center py-20 md:py-28 border-y border-charcoal/10">
+            <span className="text-[10px] tracking-label uppercase text-brown/60">Autumn/Winter &rsquo;26/&rsquo;27</span>
+            <p className="font-display text-2xl md:text-3xl mt-4">Coming soon</p>
+            <p className="text-sm text-brown/70 mt-4 max-w-sm leading-relaxed">
+              The new season is still on the loom. Until it arrives, explore what is available now.
+            </p>
+            <Link
+              to="/shop?filter=nikhaar"
+              className="mt-8 text-xs tracking-label uppercase px-6 py-3 border border-charcoal/30 hover:bg-charcoal hover:text-softwhite transition-colors duration-300"
+            >
+              Shop Nikhaar Collection
+            </Link>
+          </div>
+        ) : (
         <CatalogGrid
           products={filtered}
           resetKey={`${active}|${sort}`}
@@ -192,6 +212,7 @@ export default function Shop() {
             )
           }
         />
+        )}
       </div>
     </div>
   )

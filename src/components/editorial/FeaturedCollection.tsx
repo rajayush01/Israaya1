@@ -14,7 +14,7 @@ export default function FeaturedCollection() {
         <RevealText>
           <SectionLabel>The Collection</SectionLabel>
         </RevealText>
-        <RevealText as="h2" delay={0.1} className="font-display text-[10vw] md:text-[4vw] mt-3 leading-[0.95]">
+        <RevealText as="h2" delay={0.1} className="font-display text-[7vw] md:text-[2vw] mt-3 leading-[1.1]">
           Pieces made to be remembered.
         </RevealText>
         <RevealText delay={0.2}>

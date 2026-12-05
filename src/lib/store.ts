@@ -6,6 +6,8 @@ import type { Product } from '@/data/products'
 export type CartItem = {
   key: string
   productId: string
+  /** Database product id; resolved from the slug at checkout when missing. */
+  productDbId?: string
   variantId?: string
   name: string
   collection: string
@@ -74,6 +76,7 @@ export const useStore = create<Store>()(
           const line: CartItem = {
             key,
             productId: product.id,
+            productDbId: product.dbId,
             variantId: product.selectedVariantId,
             name: product.name,
             collection: product.collection,

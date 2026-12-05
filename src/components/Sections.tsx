@@ -36,7 +36,7 @@ export function Hero() {
         className="relative z-10 flex h-full items-center px-6 md:px-[4%]"
       >
         <div className="max-w-[420px] pt-10 text-[#2b2623]">
-          <h1 style={serif} className="overflow-hidden text-[clamp(3rem,6.4vw,5.6rem)] font-normal leading-[1.02]">
+          <h1 style={serif} className="overflow-hidden text-[clamp(1.9rem,3.4vw,3rem)] font-normal leading-[1.02]">
             {["Timeless", "by Design"].map((line, i) => (
               <span key={line} className="block overflow-hidden pb-1">
                 <m.span
@@ -119,7 +119,7 @@ export function Craft() {
       <div className="flex items-center px-8 py-16 md:px-[12%]">
         <div>
           <Reveal>
-            <h2 style={serif} className="text-[clamp(2rem,3.4vw,3.2rem)] leading-[1.1] text-[#2b2623]">
+            <h2 style={serif} className="text-[clamp(1.5rem,2.2vw,2.1rem)] leading-[1.1] text-[#2b2623]">
               Rooted in Craft,
               <br />
               Made for Today

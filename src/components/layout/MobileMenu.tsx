@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { m } from 'framer-motion'
 import { X } from 'lucide-react'
 import { siteImages } from '@/data/images'
+import { useAuth } from '@/lib/auth'
 
 const links = [
   { label: 'Shop', to: '/shop' },
@@ -12,6 +13,8 @@ const links = [
 ]
 
 export default function MobileMenu({ onClose }: { onClose: () => void }) {
+  const signedIn = useAuth((s) => Boolean(s.token))
+  const items = [...links, signedIn ? { label: 'My Account', to: '/account' } : { label: 'Sign In', to: '/login' }]
   return (
     <m.div
       initial={{ clipPath: 'inset(0 0 100% 0)' }}
@@ -37,7 +40,7 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
         </div>
 
         <nav className="flex-1 flex flex-col justify-center px-8 gap-2">
-          {links.map((link, i) => (
+          {items.map((link, i) => (
             <m.div
               key={link.to}
               initial={{ opacity: 0, y: 24 }}
@@ -47,7 +50,7 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
               <Link
                 to={link.to}
                 onClick={onClose}
-                className="font-display text-4xl sm:text-5xl text-softwhite/90 py-2 sm:py-3 block"
+                className="font-display text-2xl sm:text-3xl text-softwhite/90 py-2 sm:py-3 block"
               >
                 {link.label}
               </Link>

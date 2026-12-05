@@ -13,6 +13,8 @@ export type ProductVariant = {
 
 export type Product = {
   id: string
+  /** Database id from the storefront API (needed to place orders). */
+  dbId?: string
   name: string
   collection: string
   chapter: string
@@ -20,6 +22,7 @@ export type Product = {
   originalPrice?: number
   color: string
   description: string
+  tagline?: string
   fabric: string
   craft: string
   fit: string
@@ -38,6 +41,7 @@ export const products: Product[] = [
   {
     id: 'hansa',
     name: 'Hansa',
+    tagline: 'Swans in love, worked in dori and pearls on a pista green satin dhoti set.',
     collection: 'Nikhaar',
     chapter: 'Chapter I · 01',
     price: 28500,
@@ -56,6 +60,7 @@ export const products: Product[] = [
   {
     id: 'madhura',
     name: 'Madhura',
+    tagline: 'Effortless yet detailed: a lilac Chanderi sharara set with a hand-worked lotus.',
     collection: 'Nikhaar',
     chapter: 'Chapter I · 02',
     price: 22800,
@@ -73,6 +78,7 @@ export const products: Product[] = [
   {
     id: 'sitara-chandni',
     name: 'Sitara Chandni',
+    tagline: 'The white Chanderi anarkali you will keep coming back to.',
     collection: 'Nikhaar',
     chapter: 'Chapter I · 03',
     price: 32400,
@@ -91,6 +97,7 @@ export const products: Product[] = [
   {
     id: 'kamal',
     name: 'Kamal',
+    tagline: 'Festive dressing that whispers: silk with an ombre organza dupatta.',
     collection: 'Nikhaar',
     chapter: 'Chapter I · 04',
     price: 26900,
@@ -108,6 +115,7 @@ export const products: Product[] = [
   {
     id: 'sona-pankh',
     name: 'Sona Pankh',
+    tagline: 'Champagne gold silk Farsi suit with our most heavily embroidered dupatta.',
     collection: 'Nikhaar',
     chapter: 'Chapter I · 05',
     price: 38900,
@@ -125,6 +133,7 @@ export const products: Product[] = [
   {
     id: 'komal-tara',
     name: 'Komal Tara',
+    tagline: 'Soft peach silk suit finished with a textured organza dupatta.',
     collection: 'Nikhaar',
     chapter: 'Chapter I · 06',
     price: 24500,
@@ -143,6 +152,7 @@ export const products: Product[] = [
   {
     id: 'morpankh',
     name: 'Morpankh',
+    tagline: 'Powder blue Chanderi suit with hand-beaded peacock motifs.',
     collection: 'Nikhaar',
     chapter: 'Chapter I · 07',
     price: 14500,
@@ -160,6 +170,7 @@ export const products: Product[] = [
   {
     id: 'basant',
     name: 'Basant',
+    tagline: 'Yellow Chanderi skirt set with white dori work and pearl sequins.',
     collection: 'Nikhaar',
     chapter: 'Chapter I · 08',
     price: 15000,
@@ -177,6 +188,7 @@ export const products: Product[] = [
   {
     id: 'megh',
     name: 'Megh',
+    tagline: 'Powder blue A-line suit with silver beadwork and a floral organza dupatta.',
     collection: 'Nikhaar',
     chapter: 'Chapter I · 09',
     price: 14500,
@@ -194,6 +206,7 @@ export const products: Product[] = [
   {
     id: 'noor-bahar',
     name: 'Noor Bahar',
+    tagline: 'Blush pink Chanderi anarkali with a detachable silver-embroidered jacket.',
     collection: 'Nikhaar',
     chapter: 'Chapter I · 10',
     price: 22000,

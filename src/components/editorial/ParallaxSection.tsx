@@ -35,7 +35,7 @@ export default function ParallaxSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 1, ease: [0.25, 1, 0.5, 1] }}
-          className="font-display italic text-softwhite text-[10vw] md:text-[3.6vw] text-center leading-tight"
+          className="font-display italic text-softwhite text-[6.5vw] md:text-[2.2vw] text-center leading-tight"
         >
           Woven into every silhouette.
         </m.p>
