@@ -15,7 +15,7 @@ const pillars = [
 /** Small rounded photo that sits inside a line of text, sized relative to the font. */
 function Pill({ src, alt }: { src: string; alt: string }) {
   return (
-    <span className="inline-block align-middle w-[2.6em] h-[1.15em] mx-[0.25em] -mt-[0.12em] overflow-hidden rounded-full">
+    <span className="inline-block align-middle w-[2.4em] h-[1em] mx-[0.2em] -mt-[0.1em] overflow-hidden rounded-full">
       <img
         src={sized(src, 400)}
         alt={alt}
@@ -30,43 +30,88 @@ function Pill({ src, alt }: { src: string; alt: string }) {
 export default function PhilosophySection() {
   return (
     <section className="cv-auto py-20 md:py-28 px-6 md:px-10">
-      <div className="max-w-[1100px] mx-auto text-center">
+      <div className="max-w-[1400px] mx-auto">
+        {/* Label rule */}
         <RevealText>
-          <span className="text-[10px] tracking-label uppercase text-brown/60">Our Philosophy</span>
+          <div className="flex items-center justify-between border-b border-charcoal/15 pb-5">
+            <span className="text-[10px] tracking-label uppercase text-brown/60">Our Philosophy</span>
+            <span className="text-[10px] tracking-label uppercase text-brown/40">Made in India</span>
+          </div>
         </RevealText>
 
+        {/* Statement */}
         <RevealText
           as="h2"
           delay={0.1}
-          className="font-display text-[7vw] md:text-[2.4vw] leading-[1.35] mt-6"
+          className="font-display text-[9.5vw] md:text-[4.8vw] leading-[1.08] mt-12 md:mt-16 max-w-[16ch] md:max-w-none"
         >
           Handcrafted in <Pill src={imageOne} alt="Handcrafted Indian fashion by Israaya" /> India.
-          <br />
-          Made for <Pill src={imageTwo} alt="Indian craftsmanship and contemporary fashion" /> everywhere.
+          <br className="hidden md:block" />{' '}
+          <span className="italic text-brown/70">
+            Made for <Pill src={imageTwo} alt="Indian craftsmanship and contemporary fashion" /> everywhere.
+          </span>
         </RevealText>
 
-        <div className="mt-12 grid md:grid-cols-2 gap-6 md:gap-14 text-left text-sm text-brown/80 leading-relaxed max-w-3xl mx-auto">
-          <RevealText delay={0.1}>
-            The new language of Indian wear is softer, lighter and made to be lived in. Every Israaya
-            piece is handcrafted in India, then carried across the world to women who love craft,
-            culture, fashion and art.
-          </RevealText>
-          <RevealText delay={0.2}>
-            We romanticize Indian craft in a way that feels fresh, interesting and entirely yours. We
-            make fewer pieces, with more intention, so nothing ever feels repeated.
-          </RevealText>
+        {/* Story + staggered images */}
+        <div className="mt-16 md:mt-24 grid md:grid-cols-12 gap-12 md:gap-10 items-start">
+          <div className="md:col-span-5 md:pt-6 order-2 md:order-1">
+            <RevealText delay={0.1} className="text-sm text-brown/80 leading-relaxed max-w-md">
+              The new language of Indian wear is softer, lighter and made to be lived in. Every Israaya
+              piece is handcrafted in India, then carried across the world to women who love craft,
+              culture, fashion and art.
+            </RevealText>
+
+            <RevealText delay={0.2} className="mt-5 text-sm text-brown/80 leading-relaxed max-w-md">
+              We romanticize Indian craft in a way that feels fresh, interesting and entirely yours. We
+              make fewer pieces, with more intention, so nothing ever feels repeated.
+            </RevealText>
+
+            <RevealText delay={0.3} className="mt-10 md:mt-14 w-[68%]">
+              <div className="relative">
+                <div className="absolute -bottom-3 -left-3 inset-x-3 top-3 border border-burgundy/30 pointer-events-none" />
+                <img
+                  src={sized(imageTwo, 'card')}
+                  alt="Indian craftsmanship and contemporary fashion"
+                  loading="eager"
+                  decoding="async"
+                  className="relative w-full aspect-[4/5] object-cover object-center"
+                />
+              </div>
+              <p className="mt-5 text-[10px] tracking-label uppercase text-brown/50">Fig. 02 — Made for everywhere</p>
+            </RevealText>
+          </div>
+
+          <div className="md:col-span-7 order-1 md:order-2 md:mt-20">
+            <RevealText delay={0.15}>
+              <img
+                src={sized(imageOne, 'half')}
+                alt="Handcrafted Indian fashion by Israaya"
+                loading="eager"
+                decoding="async"
+                className="w-full aspect-[4/5] object-cover object-center"
+              />
+              <p className="mt-5 text-[10px] tracking-label uppercase text-brown/50 md:text-right">
+                Fig. 01 — Handcrafted in India
+              </p>
+            </RevealText>
+          </div>
         </div>
 
-        <RevealText delay={0.1} className="mt-16 md:mt-20">
-          <ul className="grid md:grid-cols-3 text-left border-t border-charcoal/15">
+        {/* Pillars as rows */}
+        <RevealText delay={0.1} className="mt-20 md:mt-32">
+          <ul className="border-t border-charcoal/15">
             {pillars.map((p) => (
               <li
                 key={p.no}
-                className="py-6 md:py-8 md:px-8 md:first:pl-0 md:last:pr-0 md:border-l md:first:border-l-0 border-charcoal/15"
+                className="group grid md:grid-cols-12 gap-3 md:gap-8 items-baseline py-7 md:py-10 border-b border-charcoal/15"
               >
-                <span className="font-display text-sm text-burgundy">{p.no}</span>
-                <p className="mt-3 font-display text-lg leading-tight">{p.title}</p>
-                <p className="mt-2 text-xs text-brown/70 leading-relaxed">{p.text}</p>
+                <span className="md:col-span-1 font-display text-sm text-burgundy">{p.no}</span>
+                <p className="md:col-span-4 font-display text-2xl md:text-[2.2vw] leading-tight transition-transform duration-500 ease-out group-hover:translate-x-2">
+                  {p.title}
+                </p>
+                <p className="md:col-span-5 md:col-start-8 text-sm text-brown/70 leading-relaxed transition-colors duration-500 group-hover:text-brown">
+                  {p.text}
+                </p>
               </li>
             ))}
           </ul>

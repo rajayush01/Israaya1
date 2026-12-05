@@ -7,7 +7,7 @@ import CraftSection from '@/components/editorial/CraftSection'
 // import ParallaxSection from '@/components/editorial/ParallaxSection'
 import StorySection from '@/components/editorial/StorySection'
 //import InstagramGrid from '@/components/editorial/InstagramGrid'
-// import CampaignVideo from '@/components/editorial/CampaignVideo'
+import CampaignVideo from '@/components/editorial/CampaignVideo'
 import PhilosophySection from '@/components/editorial/PhilosophySection'
 import Marquee from '@/components/ui/Marquee'
 import ReelsSection from '@/components/editorial/ReelsSection'
@@ -33,7 +33,7 @@ export default function Home() {
       {/* <ParallaxSection /> */}
         <ReelsSection />
       {/* <InstagramGrid /> */}
-      {/* <CampaignVideo /> */}
+      <CampaignVideo />
         <CloserLook />
    
       <PhilosophySection />

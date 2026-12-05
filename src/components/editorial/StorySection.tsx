@@ -75,7 +75,7 @@ export default function StorySection() {
   return (
     <section className="py-24 md:py-32 max-w-[1600px] mx-auto px-6 md:px-10">
       <RevealText>
-        <SectionLabel>The Stories We Wear</SectionLabel>
+        <SectionLabel>Best Sellers</SectionLabel>
       </RevealText>
       <RevealText as="h2" delay={0.1} className="font-display text-[6.5vw] md:text-[1.9vw] mt-3 mb-14 leading-[1.1]">
         Pieces with a story.
