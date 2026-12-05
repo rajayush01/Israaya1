@@ -64,9 +64,9 @@
 //   useSmoothScroll()
 
   // Validate a saved sign-in once on start; an expired token signs the shopper out quietly.
-  useEffect(() => {
-    if (useAuth.getState().token) refreshProfile().catch(() => undefined)
-  }, [])
+  // useEffect(() => {
+  //   if (useAuth.getState().token) refreshProfile().catch(() => undefined)
+  // }, [])
 
 //   useEffect(() => {
 //     // 1) the loader waits for the hero to be decoded, 2) then everything else warms up in the background
