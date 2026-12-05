@@ -130,7 +130,7 @@ const Account = lazy(() => import('@/pages/Account'))
 const Checkout = lazy(() => import('@/pages/Checkout'))
 const CheckoutSuccess = lazy(() => import('@/pages/CheckoutSuccess'))
 import { CatalogProvider } from '@/lib/catalog'
-import { refreshProfile, useAuth } from '@/lib/auth'
+// import { refreshProfile, useAuth } from '@/lib/auth'
 
 function PageTransition({ children }: { children: ReactNode }) {
   return (
