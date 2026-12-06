@@ -578,8 +578,6 @@ import {
   type MotionValue,
 } from "framer-motion";
 
-
-
 /* ------------------------------------------------------------------ */
 /* Assets                                                              */
 /* ------------------------------------------------------------------ */
@@ -611,50 +609,29 @@ const IMG = {
 const CREAM = "#F6F1E9";
 
 /* ------------------------------------------------------------------ */
-/* Pacing (all numbers are in viewport heights of scroll)              */
+/* Layout idea                                                         */
 /*                                                                     */
-/* Every chapter is a tall "runway" with a sticky 100svh stage inside. */
-/*   0 → 100   the stage rises from the bottom as a card over the      */
-/*             previous one, image curtain opens during this rise      */
-/*   100 → …   pinned. Copy changes beat by beat, BEAT_VH per beat      */
-/*   last 100  the NEXT chapter rises over this one                    */
-/*                                                                     */
-/* Text timing:                                                        */
-/*   - eyebrow / title / first beat fade in WHILE the card rises       */
-/*   - each beat stays fully visible, then hands over to the next one  */
-/*   - everything fades out only during the last 100 (next card rise) */
+/* Every chapter is a normal two-column section:                       */
+/*   - the IMAGE column is sticky (pinned for the whole chapter)       */
+/*   - the COPY column holds ALL of the text, so the page scroll       */
+/*     simply moves the text up beside the pinned image                */
+/*   - when the text is finished the section ends and the next         */
+/*     chapter arrives                                                 */
 /* ------------------------------------------------------------------ */
-const BEAT_VH = 45; // scroll per beat. Larger = slower story.
 const HERO_HOLD_VH = 60; // how long the hero stays before chapter 1 rises
-const runwayFor = (beats: number) => 200 + BEAT_VH * beats;
-
-const BEAT_FADE_VH = 9; // length of a beat fade in / out
-const EXIT_START_VH = 75; // vh before the end of the runway: text starts fading (next card already rising)
-const EXIT_END_VH = 15; // vh before the end of the runway: text fully gone
-
-const CURTAIN_START = 55; // % of the image hidden when its card starts rising (never 100, so no blank card)
-
+const CURTAIN_START = 55; // % of the image hidden when its chapter enters
 const STAGE_SHADOW = "shadow-[0_-40px_80px_rgba(0,0,0,0.25)]";
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
 /* ------------------------------------------------------------------ */
 /**
- * Progress of one chapter, measured LIVE from the section's real position on
- * every scroll / resize / layout change.
- *
- * Why not useScroll({ target })? It measures the section's offsets once and
- * caches them. If anything above shifts afterwards (images/fonts loading,
- * navbar, route change, scroll restoration), its progress drifts away from
- * the real card position, and the text (whose opacity is driven by that
- * progress) shows for a moment, then stays at 0 while the card is on screen.
- *
- * p = 0 : section top is exactly one stage-height below the viewport top
- *         (the card is just starting to rise)
- * p = at(100) : the card is fully pinned
- * p = 1 : section bottom is one stage-height from the viewport top
+ * Entry progress of a section, measured LIVE from its real position.
+ *   0 : section top is at the bottom edge of the viewport
+ *   1 : section top has reached the top edge of the viewport
+ *   up to 2 while the section keeps scrolling past
  */
-function useStage(runway: number) {
+function useRise() {
   const ref = useRef<HTMLElement>(null);
   const p = useMotionValue(0);
 
@@ -662,22 +639,18 @@ function useStage(runway: number) {
     const update = () => {
       const el = ref.current;
       if (!el) return;
-      const r = el.getBoundingClientRect();
-      if (!r.height) return;
-      const unit = r.height / runway; // 1 "svh" in px, as laid out right now
-      const v = (unit - r.top) / r.height;
-      p.set(Math.min(1, Math.max(0, v)));
+      const vh = window.innerHeight;
+      const top = el.getBoundingClientRect().top;
+      p.set(Math.min(2, Math.max(0, (vh - top) / vh)));
     };
 
     update();
-    // capture: also catches scrolling of an inner scroll container
     window.addEventListener("scroll", update, { passive: true, capture: true });
     window.addEventListener("resize", update);
     window.addEventListener("load", update);
     const ro = new ResizeObserver(update);
     ro.observe(document.documentElement);
-    if (ref.current) ro.observe(ref.current);
-    const t = window.setTimeout(update, 300); // after first paint / image decode
+    const t = window.setTimeout(update, 300);
 
     return () => {
       window.removeEventListener("scroll", update, {
@@ -688,19 +661,9 @@ function useStage(runway: number) {
       ro.disconnect();
       window.clearTimeout(t);
     };
-  }, [p, runway]);
+  }, [p]);
 
-  const at = (vh: number) => vh / runway; // scroll distance → progress
-  return { ref, p, at };
-}
-
-/** Opacity that stays 1 and drops to 0 only while the next card rises over this one. */
-function useExitOpacity(p: MotionValue<number>, runway: number) {
-  return useTransform(
-    p,
-    [(runway - EXIT_START_VH) / runway, (runway - EXIT_END_VH) / runway],
-    [1, 0],
-  );
+  return { ref, p };
 }
 
 /** Fades + lifts a block into place between two progress values. */
@@ -726,40 +689,15 @@ function Fade({
   );
 }
 
-/**
- * One screenful of copy.
- * Fades in, stays fully visible, then fades out just before the next beat
- * fades in (no overlapping text). The last beat never fades out here; the
- * chapter-level exit fade handles that when the next card rises.
- */
-function Beat({
-  p,
-  i,
-  n,
-  runway,
-  children,
-}: {
-  p: MotionValue<number>;
-  i: number;
-  n: number;
-  runway: number;
-  children: ReactNode;
-}) {
-  const first = i === 0;
-  const last = i === n - 1;
-
-  const inStart = first ? 25 : 100 + BEAT_VH * i - 2;
-  const inEnd = first ? 60 : inStart + BEAT_FADE_VH;
-  const outEnd = 100 + BEAT_VH * (i + 1) - 2;
-  const outStart = outEnd - BEAT_FADE_VH;
-
-  const pts = last ? [inStart, inEnd] : [inStart, inEnd, outStart, outEnd];
-  const times = pts.map((v) => v / runway);
-
-  const opacity = useTransform(p, times, last ? [0, 1] : [0, 1, 1, 0]);
-  const y = useTransform(p, times, last ? [24, 0] : [24, 0, 0, -24]);
+/** A block of copy that gently fades up as it scrolls into view. */
+function Reveal({ children }: { children: ReactNode }) {
   return (
-    <motion.div className="col-start-1 row-start-1" style={{ opacity, y }}>
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.8, ease: [0.25, 1, 0.5, 1] }}
+    >
       {children}
     </motion.div>
   );
@@ -774,8 +712,8 @@ const para = (...texts: string[]) => (
 );
 
 /* ------------------------------------------------------------------ */
-/* Chapter: card rises over the previous one, image curtain opens from */
-/* its own side while rising, copy then changes beat by beat           */
+/* Chapter: pinned image on one side, the full text scrolling on the   */
+/* other side                                                          */
 /* ------------------------------------------------------------------ */
 function Chapter({
   side,
@@ -794,101 +732,72 @@ function Chapter({
   beats: ReactNode[];
   first?: boolean;
 }) {
-  const n = beats.length;
-  const runway = runwayFor(n);
-  const { ref, p, at } = useStage(runway);
+  const { ref, p } = useRise();
 
   // Curtain: left images open left → middle, right images open right → middle.
   const rightInset = useTransform(
     p,
-    [0, at(80)],
+    [0, 1],
     [side === "left" ? CURTAIN_START : 0, 0],
   );
   const leftInset = useTransform(
     p,
-    [0, at(80)],
+    [0, 1],
     [side === "right" ? CURTAIN_START : 0, 0],
   );
   const clipPath = useMotionTemplate`inset(0% ${rightInset}% 0% ${leftInset}%)`;
-  const imageScale = useTransform(p, [0, at(100)], [1.18, 1]);
-
-  const lineScale = useTransform(p, [at(100), at(100 + BEAT_VH * n)], [0, 1]);
-
-  // Whole copy column fades out only while the next card rises over this one.
-  const exitOpacity = useExitOpacity(p, runway);
+  const imageScale = useTransform(p, [0, 1], [1.18, 1]);
 
   return (
     <section
       ref={ref}
-      className="relative"
+      className={`relative z-10 flex flex-col md:flex-row ${STAGE_SHADOW}`}
       style={{
-        height: `${runway}svh`,
-        marginTop: first ? `${HERO_HOLD_VH}svh` : "-100svh",
+        backgroundColor: CREAM,
+        marginTop: first ? `${HERO_HOLD_VH}svh` : 0,
       }}
     >
-      <div
-        className={`sticky top-0 flex w-full flex-col overflow-hidden will-change-transform md:flex-row ${STAGE_SHADOW}`}
-        style={{ height: "100svh", backgroundColor: CREAM }}
+      {/* IMAGE: stays on screen for the whole chapter */}
+      <motion.div
+        className={`sticky top-0 z-20 h-[38svh] w-full self-start overflow-hidden md:h-svh md:w-1/2 ${
+          side === "right" ? "md:order-2" : ""
+        }`}
+        style={{ clipPath }}
       >
-        {/* IMAGE */}
-        <motion.div
-          className={`relative h-[38%] w-full overflow-hidden md:h-full md:w-1/2 ${
-            side === "right" ? "md:order-2" : ""
-          }`}
-          style={{ clipPath }}
-        >
-          <motion.img
-            src={src}
-            alt={alt}
-            decoding="async"
-            loading="eager"
-            className="absolute inset-0 h-full w-full object-cover will-change-transform"
-            style={{ scale: imageScale }}
-          />
-        </motion.div>
+        <motion.img
+          src={src}
+          alt={alt}
+          decoding="async"
+          loading="eager"
+          className="absolute inset-0 h-full w-full object-cover will-change-transform"
+          style={{ scale: imageScale }}
+        />
+      </motion.div>
 
-        {/* COPY */}
-        <div
-          className={`relative flex h-[62%] w-full flex-col justify-center px-6 md:h-full md:w-1/2 md:px-16 lg:px-24 ${
-            side === "right" ? "md:order-1" : ""
-          }`}
-        >
-          <motion.div style={{ opacity: exitOpacity }}>
-            <Fade p={p} from={at(10)} to={at(38)}>
-              <p className="mb-4 text-[11px] uppercase tracking-[0.35em] text-brown/70 md:mb-8">
-                {eyebrow}
-              </p>
-            </Fade>
+      {/* COPY: all of it, scrolls up beside the pinned image */}
+      <div
+        className={`relative w-full px-6 pb-20 pt-10 md:w-1/2 md:px-16 md:pb-[28svh] md:pt-[32svh] lg:px-24 ${
+          side === "right" ? "md:order-1" : ""
+        }`}
+      >
+        <div className="max-w-xl">
+          <Reveal>
+            <p className="mb-4 text-[11px] uppercase tracking-[0.35em] text-brown/70 md:mb-8">
+              {eyebrow}
+            </p>
+          </Reveal>
 
-            <Fade p={p} from={at(15)} to={at(45)}>
-              <h2 className="font-display text-[6vw] leading-[1.12] text-charcoal md:text-[1.9vw]">
-                {title}
-              </h2>
-            </Fade>
+          <Reveal>
+            <h2 className="font-display text-[7vw] leading-[1.12] text-charcoal md:text-[2.2vw]">
+              {title}
+            </h2>
+          </Reveal>
 
-            <div className="mt-4 grid max-w-md text-[13px] leading-[1.6] text-brown/80 md:mt-8 md:text-base md:leading-[1.75]">
-              {beats.map((b, i) => (
-                <Beat key={i} p={p} i={i} n={n} runway={runway}>
-                  {b}
-                </Beat>
-              ))}
-            </div>
-
-            {/* Progress through this chapter */}
-            <Fade
-              p={p}
-              from={at(90)}
-              to={at(110)}
-              className="absolute bottom-5 left-6 right-6 md:bottom-12 md:left-16 md:right-16 lg:left-24 lg:right-24"
-            >
-              <span className="block h-px w-full bg-charcoal/15">
-                <motion.span
-                  className="block h-px origin-left bg-charcoal/70"
-                  style={{ scaleX: lineScale }}
-                />
-              </span>
-            </Fade>
-          </motion.div>
+          <div className="mt-6 space-y-6 text-[13px] leading-[1.7] text-brown/80 md:mt-10 md:space-y-8 md:text-base md:leading-[1.8]">
+            {beats.map((b, i) => (
+              <Reveal key={i}>{b}</Reveal>
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -896,22 +805,20 @@ function Chapter({
 }
 
 /* ------------------------------------------------------------------ */
-/* Full-bleed quote: rises over the previous chapter, image settles    */
+/* Full-bleed quote: image settles, quote fades in, then holds         */
 /* ------------------------------------------------------------------ */
 function QuoteBand() {
-  const runway = 250;
-  const { ref, p, at } = useStage(runway);
-  const scale = useTransform(p, [0, at(100)], [1.18, 1]);
-  const exitOpacity = useExitOpacity(p, runway);
+  const { ref, p } = useRise();
+  const scale = useTransform(p, [0, 1], [1.18, 1]);
 
   return (
     <section
       ref={ref}
-      className="relative"
-      style={{ height: `${runway}svh`, marginTop: "-100svh" }}
+      className={`relative z-10 ${STAGE_SHADOW}`}
+      style={{ height: "200svh" }}
     >
       <div
-        className={`sticky top-0 w-full overflow-hidden bg-charcoal ${STAGE_SHADOW}`}
+        className="sticky top-0 w-full overflow-hidden bg-charcoal"
         style={{ height: "100svh" }}
       >
         <motion.img
@@ -924,15 +831,13 @@ function QuoteBand() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-black/30" />
         <div className="absolute inset-0 flex items-end px-6 pb-14 md:items-center md:px-16 md:pb-0 lg:px-24">
-          <motion.div style={{ opacity: exitOpacity }}>
-            <Fade p={p} from={at(30)} to={at(70)}>
-              <blockquote className="max-w-4xl font-display text-[5.2vw] italic leading-[1.2] text-white md:text-[2vw]">
-                &ldquo;Indian artists and Indian ideas have shaped the world for
-                centuries without ever being given full credit for it. Israaya
-                exists to change that, one piece at a time.&rdquo;
-              </blockquote>
-            </Fade>
-          </motion.div>
+          <Fade p={p} from={0.6} to={1.2}>
+            <blockquote className="max-w-4xl font-display text-[5.2vw] italic leading-[1.2] text-white md:text-[2vw]">
+              &ldquo;Indian artists and Indian ideas have shaped the world for
+              centuries without ever being given full credit for it. Israaya
+              exists to change that, one piece at a time.&rdquo;
+            </blockquote>
+          </Fade>
         </div>
       </div>
     </section>
@@ -940,21 +845,20 @@ function QuoteBand() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Closing card (same as your original block 3)                        */
+/* Closing card                                                        */
 /* ------------------------------------------------------------------ */
 function ClosingCard() {
-  const runway = 190;
-  const { ref, p, at } = useStage(runway);
-  const scale = useTransform(p, [0, at(100)], [1.18, 1]);
+  const { ref, p } = useRise();
+  const scale = useTransform(p, [0, 1], [1.18, 1]);
 
   return (
     <section
       ref={ref}
-      className="relative"
-      style={{ height: `${runway}svh`, marginTop: "-100svh" }}
+      className={`relative z-10 ${STAGE_SHADOW}`}
+      style={{ height: "180svh" }}
     >
       <div
-        className={`sticky top-0 w-full p-3 will-change-transform md:p-6 ${STAGE_SHADOW}`}
+        className="sticky top-0 w-full p-3 md:p-6"
         style={{ height: "100svh", backgroundColor: CREAM }}
       >
         <div className="relative h-full w-full overflow-hidden">
@@ -968,14 +872,14 @@ function ClosingCard() {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
           <div className="absolute bottom-8 left-6 right-6 md:bottom-14 md:left-12">
-            <Fade p={p} from={at(35)} to={at(75)}>
+            <Fade p={p} from={0.6} to={1.2}>
               <h2 className="font-display text-[9vw] leading-[1.05] text-white md:text-[3.4vw]">
                 Made in India,
                 <br />
                 made for the world.
               </h2>
             </Fade>
-            <Fade p={p} from={at(55)} to={at(90)}>
+            <Fade p={p} from={0.8} to={1.4}>
               <p className="mt-5 max-w-md text-sm leading-relaxed text-white/85 md:text-base">
                 This is India&rsquo;s craft, made by India&rsquo;s hands, for
                 the world.

@@ -5,15 +5,19 @@ import RevealText from '@/components/ui/RevealText'
 // import InstagramIcon from '@/components/ui/InstagramIcon'
 // import { useStore } from '@/lib/store'
 
-import { siteImages } from '@/data/images'
 
-const reelImage = siteImages.campaign
-const INSTAGRAM_HANDLE = 'israayaindiaofficial'
+// import { siteImages } from '@/data/images'
+
+
+const reelImage = "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/BW.webp"
+// const INSTAGRAM_HANDLE = 'israayaindiaofficial'
 // const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM_HANDLE}/`
+
 
 export default function CampaignVideo() {
   const [open, setOpen] = useState(false)
   // const { setNewsletterOpen } = useStore()
+
 
   return (
     <section className="relative bg-cream overflow-hidden">
@@ -29,30 +33,37 @@ export default function CampaignVideo() {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-charcoal/75 via-charcoal/45 to-charcoal/75" />
 
+
         <div className="relative flex flex-col items-center text-center px-6 py-28 md:py-40">
           <RevealText className="text-[10px] tracking-label uppercase text-softwhite/60 mb-6">
-            @{INSTAGRAM_HANDLE}
+            The Art of Making
+
+
           </RevealText>
+
 
           <RevealText
             as="h2"
             delay={0.1}
-            className="font-display text-softwhite text-[7vw] md:text-[2.4vw] leading-tight tracking-tight"
+            className="font-display text-softwhite text-[8vw] md:text-[3.2vw] leading-none tracking-tight"
           >
-            Israaya
+            Fewer pieces, made properly
+
+
           </RevealText>
+
 
           <RevealText
             delay={0.2}
             className="font-display italic text-softwhite/80 text-sm md:text-lg max-w-xl mt-8 leading-relaxed"
           >
-            Every collection has its own rhythm, and so do our films. Chapter after
-            chapter, we set out to capture Israaya not as garments but as living
-            stories — moments of craft, culture and quiet elegance, carried from
-            India to the rest of the world.
+          We work in chapters, each one small by design, with only as many pieces as we can make well. Nothing is made in bulk and nothing goes to waste. Every piece is made with intention for the person who will actually wear it. The wait is part of the craft, and good things are worth it.
+
+
           </RevealText>
         </div>
       </div>
+
 
       <AnimatePresence>
         {open && (

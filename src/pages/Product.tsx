@@ -50,6 +50,30 @@ function shortLine(p: { tagline?: string; description: string }) {
   return `${cut}…`
 }
 
+/** Best-effort swatch for products that only carry a colour NAME (no variant colour code). */
+const COLOR_WORDS: [string, string][] = [
+  ['pista', '#B9D3A0'], ['mint', '#BFE0CC'], ['sage', '#A3B18A'], ['olive', '#808a4f'], ['emerald', '#0F6B4F'], ['green', '#4F8F5B'],
+  ['ivory', '#F3ECDD'], ['cream', '#EFE6D2'], ['off white', '#F1EBDD'], ['white', '#FAF8F3'], ['beige', '#D9C7A7'], ['champagne', '#D8C29B'],
+  ['gold', '#C6A15B'], ['silver', '#BDBDBD'], ['grey', '#9A9A9A'], ['gray', '#9A9A9A'], ['black', '#1D1A18'],
+  ['peach', '#F4B8A0'], ['coral', '#EE7F6D'], ['orange', '#E58B3A'], ['mustard', '#D9A62E'], ['yellow', '#E8C547'], ['marigold', '#EFA927'],
+  ['rust', '#B5532F'], ['terracotta', '#C2674A'], ['brown', '#7A5236'], ['tan', '#B58B5E'],
+  ['blush', '#F0C9C9'], ['rose', '#D9808F'], ['pink', '#E89BB0'], ['fuchsia', '#C2185B'], ['magenta', '#B5176E'],
+  ['red', '#B3262E'], ['maroon', '#6E1423'], ['wine', '#6B1D2F'], ['burgundy', '#6E1423'],
+  ['lavender', '#BFA9D9'], ['lilac', '#C8B2DB'], ['purple', '#6C4A8F'], ['plum', '#6A3A5E'],
+  ['teal', '#2C7A7B'], ['turquoise', '#3FB8AF'], ['sky', '#8EC3E6'], ['powder blue', '#B7D3E8'], ['blue', '#3A64A8'], ['navy', '#1F2A4A'],
+]
+
+function swatchFromName(name: string): string | null {
+  const n = name.toLowerCase()
+  const hits = COLOR_WORDS.filter(([w]) => n.includes(w)).map(([, hex]) => hex)
+  if (!hits.length) return null
+  if (n.includes('ombre') || n.includes('ombré') || n.includes('dual') || hits.length > 1) {
+    const [a, b] = hits.length > 1 ? [hits[0], hits[1]] : [hits[0], '#FFFFFF']
+    return `linear-gradient(135deg, ${a}, ${b})`
+  }
+  return hits[0]
+}
+
 export default function Product() {
   const { id } = useParams()
   const { products, loading } = useCatalog()
@@ -123,33 +147,58 @@ export default function Product() {
   return (
     <div className="pt-24 md:pt-28">
       <div className="max-w-[1600px] mx-auto px-6 md:px-10 grid md:grid-cols-2 gap-10 md:gap-16">
-        {/* Gallery */}
-        <RevealText>
-          <ProductGallery key={selectedVariant?.id ?? product.id} images={activeProduct?.images || product.images} videos={activeProduct?.videos} name={product.name} />
-        </RevealText>
+        {/* Gallery: stays on screen while the right side scrolls */}
+        <div className="md:sticky md:top-28 md:self-start md:h-[calc(100svh-8rem)]">
+          <RevealText className="md:h-full">
+            <ProductGallery key={selectedVariant?.id ?? product.id} images={activeProduct?.images || product.images} videos={activeProduct?.videos} name={product.name} />
+          </RevealText>
+        </div>
 
-        {/* Info */}
-        <div className="md:sticky md:top-28 md:self-start pb-24">
+        {/* Info: scrolls normally until everything has been read */}
+        <div className="pb-16 md:pb-24 md:pt-2">
           <p className="text-[10px] tracking-label uppercase text-brown/50 mb-2">
             {product.collection}{product.chapter ? ` · ${product.chapter}` : ''}
           </p>
           <h1 className="font-display text-2xl md:text-3xl mb-1">{product.name}</h1>
-          <p className="text-[11px] tracking-label uppercase text-brown/50 mb-3">{activeProduct?.color}</p>
-          {product.variants && product.variants.length > 1 && (
-            <div className="flex flex-wrap gap-2 mb-5" aria-label="Choose a color">
-              {product.variants.map((variant) => (
-                <button
-                  key={variant.id}
-                  type="button"
-                  onClick={() => { setSelectedVariantId(variant.id); setSize(null) }}
-                  className={`w-8 h-8 rounded-full border-2 ${selectedVariant?.id === variant.id ? 'border-charcoal p-1' : 'border-transparent'}`}
-                  aria-label={variant.colorName || 'Choose variant'}
-                  title={variant.colorName}
-                >
-                  <span className="block w-full h-full rounded-full border border-charcoal/15" style={{ backgroundColor: variant.colorCode }} />
-                </button>
-              ))}
+          {selectedVariant ? (
+            <div className="flex flex-wrap items-center gap-2 mb-5" role="group" aria-label="Colour">
+              {(product.variants ?? []).map((variant) => {
+                const isActive = selectedVariant.id === variant.id
+                return (
+                  <button
+                    key={variant.id}
+                    type="button"
+                    onClick={() => { setSelectedVariantId(variant.id); setSize(null) }}
+                    disabled={(product.variants?.length ?? 0) < 2}
+                    aria-pressed={isActive}
+                    aria-label={variant.colorName || 'Colour'}
+                    title={variant.colorName}
+                    className={`w-8 h-8 rounded-full border-2 transition-colors duration-300 disabled:cursor-default ${isActive ? 'border-charcoal p-1' : 'border-transparent hover:border-charcoal/30 p-1'}`}
+                  >
+                    <span className="block w-full h-full rounded-full border border-charcoal/15" style={{ backgroundColor: variant.colorCode }} />
+                  </button>
+                )
+              })}
+              <span className="ml-1 text-[11px] tracking-label uppercase text-brown/50">{selectedVariant.colorName}</span>
             </div>
+          ) : (
+            (() => {
+              const swatch = product.color ? swatchFromName(product.color) : null
+              return swatch ? (
+                <div className="flex items-center gap-2 mb-5" role="group" aria-label="Colour">
+                  <span
+                    className="w-8 h-8 rounded-full border-2 border-charcoal p-1 inline-block"
+                    title={product.color}
+                    aria-label={product.color}
+                  >
+                    <span className="block w-full h-full rounded-full border border-charcoal/15" style={{ background: swatch }} />
+                  </span>
+                  <span className="ml-1 text-[11px] tracking-label uppercase text-brown/50">{product.color}</span>
+                </div>
+              ) : (
+                product.color ? <p className="text-[11px] tracking-label uppercase text-brown/50 mb-5">{product.color}</p> : null
+              )
+            })()
           )}
           <p className="text-lg mb-6 flex items-baseline gap-3">
             <span>₹{(activeProduct?.price || 0).toLocaleString('en-IN')}</span>

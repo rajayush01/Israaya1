@@ -94,16 +94,16 @@ export default function ProductGallery({
   )
 
   return (
-    <div>
-      <div className="flex gap-4 md:gap-5">
+    <div className="md:h-full md:flex md:flex-col">
+      <div className="flex gap-4 md:gap-5 md:flex-1 md:min-h-0">
         {/* ── Thumbnail rail (desktop): images first, video last ── */}
-        <div className="hidden sm:flex flex-col gap-3 w-16 md:w-20 shrink-0">
+        <div className="hidden sm:flex flex-col gap-3 w-16 md:w-20 shrink-0 md:max-h-full md:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {images.map((img, i) => imageThumb(img, i, 'rail'))}
           {videoItems.map((v, i) => videoThumb(v, i, 'rail'))}
         </div>
 
         {/* ── Main viewer ── */}
-        <div className="relative flex-1 aspect-[3/4] overflow-hidden bg-champagne/20">
+        <div className="relative flex-1 aspect-[3/4] md:aspect-auto md:h-full overflow-hidden bg-champagne/20">
           <AnimatePresence initial={false} custom={direction} mode="popLayout">
             {isVideo ? (
               <m.div

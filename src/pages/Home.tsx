@@ -3,7 +3,7 @@ import BrandIntro from '@/components/editorial/BrandIntro'
 //import FeaturedCollection from '@/components/editorial/FeaturedCollection'
 // import ProductGrid from '@/components/products/ProductGrid'
 import Testimonials from '@/components/editorial/Testimonial'
-import CraftSection from '@/components/editorial/CraftSection'
+// import CraftSection from '@/components/editorial/CraftSection'
 // import ParallaxSection from '@/components/editorial/ParallaxSection'
 import StorySection from '@/components/editorial/StorySection'
 //import InstagramGrid from '@/components/editorial/InstagramGrid'
@@ -29,11 +29,11 @@ export default function Home() {
       {/* <FeaturedCollection /> */}
         <StorySection />
       {/* <ProductGrid /> */}
-      <CraftSection />
+      <CampaignVideo />
+      {/* <CraftSection /> */}
       {/* <ParallaxSection /> */}
         <ReelsSection />
       {/* <InstagramGrid /> */}
-      <CampaignVideo />
         <CloserLook />
    
       <PhilosophySection />
