@@ -1,51 +1,46 @@
-
-import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  Play,
-  ArrowRight,
-  Volume2,
-  VolumeX,
-  Pause,
-  ArrowUpRight,
-} from 'lucide-react'
-
-import sampleVideo from '@/assets/sample-5s-360p.mp4'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 
 const reels = [
   {
     id: 1,
     product: 'The Festive Edit',
-    productHref: '/product/hat',
-    instagramHref: 'https://www.instagram.com/',
+    productHref: '/shop',
+    instagramHref: 'https://www.instagram.com/reel/DgURU8cJY8b/',
   },
   {
     id: 2,
     product: 'Statement Jewellery',
     productHref: '/shop',
-    instagramHref: 'https://www.instagram.com/',
+    instagramHref: 'https://www.instagram.com/reel/Df4QDJ7vhl7/',
   },
   {
     id: 3,
     product: 'The Signature Look',
     productHref: '/shop',
-    instagramHref: 'https://www.instagram.com/',
+    instagramHref: 'https://www.instagram.com/reel/Dfw_67cPxGl/',
   },
   {
     id: 4,
     product: 'Occasion Wear',
     productHref: '/shop',
-    instagramHref: 'https://www.instagram.com/',
+    instagramHref: 'https://www.instagram.com/reel/Dfhn05yvQ3p/',
   },
   {
     id: 5,
     product: 'Everyday Elegance',
     productHref: '/shop',
-    instagramHref: 'https://www.instagram.com/',
+    instagramHref: 'https://www.instagram.com/reel/DfSAy-ESGX_/',
   },
 ]
 
 type Reel = (typeof reels)[number]
+
+/** Extracts the shortcode from an Instagram reel URL and builds its embed URL. */
+function getEmbedSrc(url: string) {
+  const match = url.match(/instagram\.com\/(?:reel|reels|p)\/([^/?#]+)/)
+  return match ? `https://www.instagram.com/reel/${match[1]}/embed` : null
+}
 
 function InstagramIcon({ size = 15 }: { size?: number }) {
   return (
@@ -62,145 +57,71 @@ function InstagramIcon({ size = 15 }: { size?: number }) {
     >
       <rect x="3" y="3" width="18" height="18" rx="5" />
       <circle cx="12" cy="12" r="4" />
-      <circle
-        cx="17.5"
-        cy="6.5"
-        r="1"
-        fill="currentColor"
-        stroke="none"
-      />
+      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
     </svg>
   )
 }
 
 function ReelCard({ reel }: { reel: Reel }) {
-  const videoRef = useRef<HTMLVideoElement>(null)
-
-  const [playing, setPlaying] = useState(false)
-  const [muted, setMuted] = useState(true)
-  const [videoFailed, setVideoFailed] = useState(false)
-
-  const togglePlayback = async () => {
-    const video = videoRef.current
-    if (!video || videoFailed) return
-
-    if (video.paused) {
-      try {
-        await video.play()
-      } catch {
-        setPlaying(false)
-      }
-    } else {
-      video.pause()
-    }
-  }
-
-  const toggleMute = () => {
-    const video = videoRef.current
-    if (!video) return
-
-    video.muted = !video.muted
-    setMuted(video.muted)
-  }
+  const embedSrc = getEmbedSrc(reel.instagramHref)
 
   return (
-  <article className="group relative aspect-[9/16] min-w-0 overflow-hidden rounded-[10px] bg-[#d8d0c7]">
-    {/* Video preview */}
-    <video
-      ref={videoRef}
-      src={sampleVideo}
-      autoPlay
-      muted={muted}
-      loop
-      playsInline
-      preload="metadata"
-      onPlay={() => setPlaying(true)}
-      onPause={() => setPlaying(false)}
-      onError={() => setVideoFailed(true)}
-      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-    />
+    <article className="group relative aspect-[9/16] min-w-0 overflow-hidden rounded-[10px] bg-[#d8d0c7]">
+      {/*
+        Instagram embed.
+        The iframe is pushed up and made taller than the card so Instagram's
+        own header / footer chrome is clipped by the card's overflow-hidden,
+        leaving just the video. Tweak the two values below if the crop is off.
+      */}
+      {embedSrc ? (
+        <iframe
+          src={embedSrc}
+          title={`${reel.product} – Instagram reel`}
+          loading="lazy"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+          scrolling="no"
+          className="absolute left-0 w-full border-0 bg-[#d8d0c7]"
+          style={{ top: '-56px', height: 'calc(100% + 150px)' }}
+        />
+      ) : (
+        <div className="absolute inset-0 flex items-center justify-center px-4 text-center">
+          <p className="font-serif text-lg text-[#49413b]">{reel.product}</p>
+        </div>
+      )}
 
-    {/* Fallback if the video cannot load */}
-    {videoFailed && (
-      <div className="absolute inset-0 flex items-center justify-center bg-[#d8d0c7] px-4 text-center">
-        <p className="font-serif text-lg text-[#49413b]">{reel.product}</p>
-      </div>
-    )}
+      {/* Soft gradient for legibility (non-blocking so the embed stays clickable) */}
+      <div className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-b from-black/10 via-transparent to-black/50" />
 
-    {/* Tap anywhere to play / pause */}
-    <button
-      type="button"
-      onClick={togglePlayback}
-      disabled={videoFailed}
-      aria-label={playing ? 'Pause reel' : 'Play reel'}
-      className="absolute inset-0 z-[1] flex items-center justify-center focus-visible:outline-none"
-    >
-      <span
-        className={`flex h-14 w-14 items-center justify-center rounded-full bg-white/25 text-white backdrop-blur-md transition-all duration-300 ${
-          playing ? 'scale-75 opacity-0' : 'scale-100 opacity-100'
-        }`}
-      >
-        {playing ? (
-          <Pause size={20} fill="currentColor" />
-        ) : (
-          <Play size={20} fill="currentColor" className="ml-0.5" />
-        )}
-      </span>
-    </button>
-
-    {/* Soft gradient for legibility */}
-    <div className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-b from-black/25 via-transparent to-black/50" />
-
-    {/* Top row: Instagram + mute */}
-    <div className="absolute inset-x-3 top-3 z-[3] flex items-center justify-between">
-      
-
-      <button
-        type="button"
-        onClick={toggleMute}
-        disabled={videoFailed}
-        aria-label={muted ? 'Unmute reel' : 'Mute reel'}
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-md transition-colors hover:bg-black/50 disabled:opacity-50"
-      >
-        {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-      </button>
-    </div>
-    
-    <div className="absolute inset-x-3 bottom-3">
-      <a
-        href={reel.instagramHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Watch ${reel.product} on Instagram`}
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-md transition-colors hover:bg-black/50"
-      >
-        <InstagramIcon size={16} />
-      </a>
-      <Link
-      to={reel.productHref}
-      className="absolute right-0 bottom-0 z-[3] flex items-center justify-center rounded-lg bg-white/10 p-2 backdrop-blur-md transition-colors hover:bg-white"
-    >
-      <span className="min-w-0">
-        <span className="block text-[9px] font-semibold uppercase tracking-[0.22em] text-[#ffffff]">
-          Shop the look
-        </span>
-        {/* <span
-          className="block truncate text-[17px] italic leading-tight text-[#292522]"
-          style={{ fontFamily: "'Cormorant Garamond', serif" }}
+      {/* Bottom row: Instagram + shop the look */}
+      <div className="absolute inset-x-3 bottom-3 z-[3]">
+        <a
+          href={reel.instagramHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Watch ${reel.product} on Instagram`}
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-md transition-colors hover:bg-black/50"
         >
-          {reel.product}
-        </span> */}
-      </span>
+          <InstagramIcon size={16} />
+        </a>
 
-      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#201e1d] text-white transition-transform duration-300 group-hover:rotate-12">
-        <ArrowUpRight size={10} strokeWidth={1.7} />
-      </span>
-    </Link>
-    </div>
-    {/* Product bar */}
-    
-  </article>
-)
+        <Link
+          to={reel.productHref}
+          className="absolute bottom-0 right-0 z-[3] flex items-center justify-center rounded-lg bg-white/10 p-2 backdrop-blur-md transition-colors hover:bg-white"
+        >
+          <span className="min-w-0">
+            <span className="block text-[9px] font-semibold uppercase tracking-[0.22em] text-[#ffffff]">
+              Shop the look
+            </span>
+          </span>
+
+          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#201e1d] text-white transition-transform duration-300 group-hover:rotate-12">
+            <ArrowUpRight size={10} strokeWidth={1.7} />
+          </span>
+        </Link>
+      </div>
+    </article>
+  )
 }
 
 export default function ReelsSection() {
@@ -239,3 +160,10 @@ export default function ReelsSection() {
     </section>
   )
 }
+
+// More reels to add later:
+// https://www.instagram.com/reel/DfJ0RMeg82m/
+// https://www.instagram.com/reel/DewxegQPj-u/
+// https://www.instagram.com/reel/Dd6m8O2ShJE/
+// https://www.instagram.com/reel/DdoP3AOAUJA/
+// https://www.instagram.com/reel/DcSwhNnvCXS/
