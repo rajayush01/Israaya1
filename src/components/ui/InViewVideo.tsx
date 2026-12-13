@@ -40,6 +40,8 @@ export default function InViewVideo({ src, poster, className = '' }: Props) {
       muted
       loop
       playsInline
+      disablePictureInPicture
+      controlsList="nodownload noplaybackrate"
       preload="metadata"
       poster={poster}
       className={className}

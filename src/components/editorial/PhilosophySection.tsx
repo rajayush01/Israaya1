@@ -1,92 +1,106 @@
-import { useRef } from 'react'
-import { m, useScroll, useTransform } from 'framer-motion'
+import { m } from 'framer-motion'
+import { sized } from '@/lib/img'
 import RevealText from '@/components/ui/RevealText'
 
 const philosophyImages = [
   {
-    file: 'India1.webp',
-    url: 'https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/India1.webp',
+    url: sized('https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/India1.webp', 900),
     alt: 'Handcrafted Indian fashion by Israaya',
   },
   {
-    file: 'India2.webp',
-    url: 'https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/India2.webp',
+    url: sized('https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/India2.webp', 900),
     alt: 'Indian craftsmanship and contemporary fashion',
   },
 ]
 
+const ease = [0.25, 1, 0.5, 1] as [number, number, number, number]
+
+// The observed wrapper stays fully visible (so it always registers as "in view");
+// only the inner plate is wiped in, via inherited variants.
+const plate = {
+  hidden: {},
+  show: {},
+}
+const wipe = (delay: number) => ({
+  hidden: { clipPath: 'inset(0 0 100% 0)', opacity: 0.001 },
+  show: { clipPath: 'inset(0 0 0% 0)', opacity: 1, transition: { duration: 1.1, delay, ease } },
+})
+
 export default function PhilosophySection() {
-  const ref = useRef<HTMLElement>(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
-
-  // Gentle depth: the two images drift at different speeds, the arch image breathes slightly.
-  const mainY = useTransform(scrollYProgress, [0, 1], ['-4%', '4%'])
-  const mainScale = useTransform(scrollYProgress, [0, 0.5, 1], [1.12, 1.04, 1.12])
-  const smallY = useTransform(scrollYProgress, [0, 1], ['10%', '-10%'])
-
   return (
     <section
-      ref={ref}
-      className="py-24 md:py-36 max-w-[1600px] mx-auto px-6 md:px-10 overflow-hidden"
+      className="py-20 md:py-28 max-w-[1600px] mx-auto px-6 md:px-10 overflow-hidden"
     >
-      <div className="grid md:grid-cols-2 gap-16 md:gap-24 items-center">
-        {/* ── Image composition (left) ── */}
-        <div className="relative mx-auto w-full max-w-[560px] md:max-w-none pb-16 md:pb-20">
-          {/* Offset outline frame behind the arch */}
-          <div
-            aria-hidden
-            className="absolute left-[6%] top-5 w-[78%] aspect-[4/5] rounded-t-[999px] border border-charcoal/15 translate-x-4 translate-y-4 md:translate-x-6 md:translate-y-6"
-          />
+      <div className="grid md:grid-cols-2 gap-14 md:gap-20 lg:gap-28 items-center">
+        {/* ── Image composition (left): two quiet plates, the second set lower ── */}
+        <div className="relative mx-auto w-full max-w-[600px] md:max-w-none">
+          <div className="grid grid-cols-[1.25fr_1fr] gap-3 sm:gap-5">
+            {/* Plate one: taller, sits higher */}
+            <m.div
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, amount: 0.1 }}
+              variants={plate}
+              className="relative"
+            >
+              <m.div variants={wipe(0)}>
+                <div className="aspect-[3/4] overflow-hidden bg-champagne/20">
+                  <img
+                    src={philosophyImages[0].url}
+                    alt={philosophyImages[0].alt}
+                    loading="eager"
+                    decoding="async"
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+                <p className="mt-3 text-[9px] tracking-[0.3em] uppercase text-brown/60">
+                  Handcrafted in India
+                </p>
+              </m.div>
+            </m.div>
 
-          {/* Main image: arch window */}
-          <RevealText className="relative w-[78%]">
-            <div className="aspect-[4/5] overflow-hidden rounded-t-[999px] bg-champagne/20">
-              <m.img
-                src={philosophyImages[0].url}
-                alt={philosophyImages[0].alt}
-                loading="eager"
-                decoding="async"
-                className="h-full w-full object-cover will-change-transform"
-                style={{ y: mainY, scale: mainScale }}
-              />
-            </div>
-          </RevealText>
+            {/* Plate two: shorter, dropped down for a calm staggered rhythm */}
+            <m.div
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, amount: 0.1 }}
+              variants={plate}
+              className="relative mt-12 sm:mt-20"
+            >
+              <m.div variants={wipe(0.2)}>
+                <div className="aspect-[3/4] overflow-hidden bg-champagne/20">
+                  <img
+                    src={philosophyImages[1].url}
+                    alt={philosophyImages[1].alt}
+                    loading="eager"
+                    decoding="async"
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+                <p className="mt-3 text-[9px] tracking-[0.3em] uppercase text-brown/60 text-right">
+                  Made for everywhere
+                </p>
+              </m.div>
+            </m.div>
+          </div>
 
-          {/* Second image: small portrait tucked into the lower right */}
-          <RevealText delay={0.2} className="absolute bottom-0 right-0 w-[40%]">
-            <div className="aspect-[3/4] overflow-hidden border-[8px] border-ivory shadow-[0_20px_50px_rgba(29,26,24,0.12)]">
-              <m.img
-                src={philosophyImages[1].url}
-                alt={philosophyImages[1].alt}
-                loading="lazy"
-                decoding="async"
-                className="h-[115%] w-full object-cover will-change-transform"
-                style={{ y: smallY }}
-              />
-            </div>
-          </RevealText>
-
-          {/* Vertical editorial label along the right edge of the arch */}
+          {/* Fine gold rule tying the two plates together */}
           <span
-            className="absolute right-[2%] top-[8%] hidden md:block text-[9px] tracking-[0.35em] uppercase text-brown/60 [writing-mode:vertical-rl]"
-          >
-            The Art of Indian Craft
-          </span>
-          <span className="absolute left-0 bottom-2 md:hidden text-[9px] tracking-[0.3em] uppercase text-brown/70">
-            The Art of Indian Craft
-          </span>
+            aria-hidden
+            className="pointer-events-none absolute -left-3 top-8 hidden h-24 w-px bg-gold/60 md:block"
+          />
         </div>
 
         {/* ── Content (right) ── */}
         <div>
-          <RevealText className="mb-6 flex items-center gap-4">
+          <RevealText className="mb-5 flex items-center gap-4">
             <span className="h-px w-10 bg-charcoal/30" />
             <span className="text-[10px] tracking-[0.35em] uppercase text-brown/60">Our Philosophy</span>
           </RevealText>
 
           <RevealText
             as="h2"
-            className="font-display text-[9vw] md:text-[3.6vw] leading-[1.02]"
+            className="font-display text-[1.75rem] sm:text-3xl lg:text-[2.35rem] leading-[1.12]"
           >
             Handcrafted in India.
             <br />
@@ -95,7 +109,7 @@ export default function PhilosophySection() {
 
           <RevealText
             delay={0.15}
-            className="mt-8 text-brown/80 leading-relaxed max-w-md"
+            className="mt-6 text-sm md:text-[15px] text-brown/80 leading-relaxed max-w-md"
           >
             The new language of Indian wear is softer, lighter and made to be
             lived in. Every Israaya piece is handcrafted in India, then carried

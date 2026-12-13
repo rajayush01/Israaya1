@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
 import { X } from 'lucide-react'
 import RevealText from '@/components/ui/RevealText'
+import { sized } from '@/lib/img'
 // import InstagramIcon from '@/components/ui/InstagramIcon'
 // import { useStore } from '@/lib/store'
 
@@ -9,7 +10,7 @@ import RevealText from '@/components/ui/RevealText'
 // import { siteImages } from '@/data/images'
 
 
-const reelImage = "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/BW.webp"
+const reelImage = sized("https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/BW.webp", 1600)
 // const INSTAGRAM_HANDLE = 'israayaindiaofficial'
 // const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM_HANDLE}/`
 
@@ -45,7 +46,7 @@ export default function CampaignVideo() {
           <RevealText
             as="h2"
             delay={0.1}
-            className="font-display text-softwhite text-[8vw] md:text-[3.2vw] leading-none tracking-tight"
+            className="font-display text-softwhite text-[6vw] md:text-[2.2vw] leading-none tracking-tight"
           >
             Fewer pieces, made properly
 

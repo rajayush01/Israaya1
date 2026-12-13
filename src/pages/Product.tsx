@@ -312,7 +312,7 @@ export default function Product() {
         <p className="text-[10px] tracking-label uppercase text-brown/50 mb-8">You May Also Like</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-14">
           {related.map((p) => (
-            <div key={p.id} onClick={() => window.scrollTo(0, 0)}>
+            <div key={p.id}>
               <ProductCard product={p} />
             </div>
           ))}

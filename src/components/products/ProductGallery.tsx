@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, m } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Play } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react'
+import useScrollLock from '@/hooks/useScrollLock'
 import productVideo from '@/assets/video/Hansa.mp4'
 
 // Images come first; a product video, when present, is always the last slide.
@@ -19,6 +21,7 @@ export default function ProductGallery({
   const total = imageCount + videoItems.length
   const [active, setActive] = useState(0)
   const [direction, setDirection] = useState(0)
+  const [zoomed, setZoomed] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
   const isVideo = active >= imageCount
   const video = videoItems[active - imageCount]
@@ -37,6 +40,19 @@ export default function ProductGallery({
     setDirection(next > active ? 1 : -1)
     setActive(target)
   }
+
+  // Full-image viewer: freeze the page behind it and support Esc / arrow keys.
+  useScrollLock(zoomed)
+  useEffect(() => {
+    if (!zoomed) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomed(false)
+      else if (e.key === 'ArrowLeft') setActive((a) => (imageCount ? (a - 1 + imageCount) % imageCount : a))
+      else if (e.key === 'ArrowRight') setActive((a) => (imageCount ? (a + 1) % imageCount : a))
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [zoomed, imageCount])
 
   // Pause video whenever user navigates away from it
   useEffect(() => {
@@ -128,7 +144,8 @@ export default function ProductGallery({
                 loading="eager"
                 decoding="async"
                 {...slide}
-                className="absolute inset-0 w-full h-full object-cover object-top"
+                onClick={() => setZoomed(true)}
+                className="absolute inset-0 w-full h-full object-cover object-top cursor-zoom-in"
               />
             )}
           </AnimatePresence>
@@ -173,6 +190,65 @@ export default function ProductGallery({
         {images.map((img, i) => imageThumb(img, i, 'strip'))}
         {videoItems.map((v, i) => videoThumb(v, i, 'strip'))}
       </div>
+      {/* ── Full image viewer: the whole photo, uncropped ── */}
+      {createPortal(
+        <AnimatePresence>
+          {zoomed && !isVideo && (
+            <m.div
+              key="lightbox"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3, ease: [0.25, 1, 0.5, 1] }}
+              className="fixed inset-0 z-[1000] flex items-center justify-center bg-ivory"
+              onClick={() => setZoomed(false)}
+              role="dialog"
+              aria-modal="true"
+              aria-label={`${name} full image`}
+            >
+              <img
+                key={active}
+                src={images[active]}
+                alt={`${name} ${active + 1}`}
+                decoding="async"
+                onClick={(e) => e.stopPropagation()}
+                className="max-h-[92svh] max-w-[94vw] object-contain select-none"
+              />
+
+              <button
+                onClick={(e) => { e.stopPropagation(); setZoomed(false) }}
+                className="absolute right-4 top-4 md:right-8 md:top-8 w-11 h-11 rounded-full bg-softwhite/90 border border-charcoal/10 flex items-center justify-center hover:bg-softwhite transition-colors"
+                aria-label="Close full image"
+              >
+                <X size={18} strokeWidth={1.3} />
+              </button>
+
+              {imageCount > 1 && (
+                <>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); setActive((a) => (a - 1 + imageCount) % imageCount) }}
+                    className="absolute left-3 md:left-8 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-softwhite/90 border border-charcoal/10 flex items-center justify-center hover:bg-softwhite transition-colors"
+                    aria-label="Previous image"
+                  >
+                    <ChevronLeft size={18} strokeWidth={1.3} />
+                  </button>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); setActive((a) => (a + 1) % imageCount) }}
+                    className="absolute right-3 md:right-8 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-softwhite/90 border border-charcoal/10 flex items-center justify-center hover:bg-softwhite transition-colors"
+                    aria-label="Next image"
+                  >
+                    <ChevronRight size={18} strokeWidth={1.3} />
+                  </button>
+                  <p className="absolute bottom-5 inset-x-0 text-center text-[10px] tracking-label uppercase text-brown/60">
+                    {active + 1} / {imageCount}
+                  </p>
+                </>
+              )}
+            </m.div>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </div>
   )
 }

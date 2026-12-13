@@ -109,6 +109,7 @@ import CartDrawer from '@/components/shop/CartDrawer'
 import SearchOverlay from '@/components/shop/SearchOverlay'
 import NewsletterPopup from '@/components/shop/NewsletterPopup'
 import Loader from '@/components/ui/Loader'
+import ScrollToTop, { scrollToTopNow } from '@/components/layout/ScrollToTop'
 
 import Home from '@/pages/Home'
 const Shop = lazy(() => import('@/pages/Shop'))
@@ -162,7 +163,7 @@ function AnimatedRoutes() {
   return (
     <AnimatePresence
       mode="wait"
-      onExitComplete={() => window.scrollTo(0, 0)}
+      onExitComplete={scrollToTopNow}
     >
       <Routes location={location} key={location.pathname}>
         <Route
@@ -289,6 +290,7 @@ function App() {
         />
       )}
 
+      <ScrollToTop />
       <Header />
 
       <main>
