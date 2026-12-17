@@ -8,7 +8,7 @@ const philosophyImages = [
     alt: 'Handcrafted Indian fashion by Israaya',
   },
   {
-    url: sized('https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/India2.webp', 900),
+    url: sized('https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/Israaya2.webp', 900),
     alt: 'Indian craftsmanship and contemporary fashion',
   },
 ]

@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import InViewVideo from '@/components/ui/InViewVideo'
 
 /**
@@ -9,10 +9,6 @@ import InViewVideo from '@/components/ui/InViewVideo'
  * - `video`          OPTIONAL direct .mp4 link of the same reel. When set, the card plays that
  *                    file: autoplay, muted, looping, no controls, no play button, nothing but video.
  *                    When empty, the card falls back to the Instagram player, cropped to the video.
- *
- * Instagram's own player cannot autoplay or hide its play button from another website, so the
- * .mp4 route is the only way to get the exact look. Export each reel, upload it to your R2
- * bucket, and paste the link into `video`.
  */
 const reels: {
   id: number
@@ -21,19 +17,25 @@ const reels: {
   instagramHref: string
   video?: string
 }[] = [
-  { id: 1, product: 'The Festive Edit', productHref: '/shop', instagramHref: 'https://www.instagram.com/reel/DgURU8cJY8b/', video: '' },
-  { id: 2, product: 'Statement Jewellery', productHref: '/shop', instagramHref: 'https://www.instagram.com/reel/Df4QDJ7vhl7/', video: '' },
-  { id: 3, product: 'The Signature Look', productHref: '/shop', instagramHref: 'https://www.instagram.com/reel/Dfw_67cPxGl/', video: '' },
-  { id: 4, product: 'Occasion Wear', productHref: '/shop', instagramHref: 'https://www.instagram.com/reel/Dfhn05yvQ3p/', video: '' },
-  { id: 5, product: 'Everyday Elegance', productHref: '/shop', instagramHref: 'https://www.instagram.com/reel/DfSAy-ESGX_/', video: '' },
+  { id: 1, product: 'The Festive Edit', productHref: '/shop', instagramHref: 'https://www.instagram.com/israayaindiaofficial/', video: 'https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRV1.mp4' },
+  { id: 2, product: 'Statement Jewellery', productHref: '/shop', instagramHref: 'https://www.instagram.com/israayaindiaofficial/', video: 'https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRV2.mp4' },
+  { id: 3, product: 'The Signature Look', productHref: '/shop', instagramHref: 'https://www.instagram.com/israayaindiaofficial/', video: 'https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRV3.mp4' },
+  { id: 4, product: 'Occasion Wear', productHref: '/shop', instagramHref: 'https://www.instagram.com/israayaindiaofficial/', video: 'https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRV4.mp4' },
+  { id: 5, product: 'Everyday Elegance', productHref: '/shop', instagramHref: 'https://www.instagram.com/israayaindiaofficial/', video: 'https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRV5.mp4' },
+  { id: 6, product: 'The Festive Edit', productHref: '/shop', instagramHref: 'https://www.instagram.com/israayaindiaofficial/', video: 'https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRV6.mp4' },
+  { id: 7, product: 'Statement Jewellery', productHref: '/shop', instagramHref: 'https://www.instagram.com/israayaindiaofficial/', video: 'https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRV7.mp4' },
+  { id: 8, product: 'The Signature Look', productHref: '/shop', instagramHref: 'https://www.instagram.com/israayaindiaofficial/', video: 'https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRV8.mp4' },
+  { id: 9, product: 'Occasion Wear', productHref: '/shop', instagramHref: 'https://www.instagram.com/israayaindiaofficial/', video: 'https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRV9.mp4' },
+  { id: 10, product: 'Everyday Elegance', productHref: '/shop', instagramHref: 'https://www.instagram.com/israayaindiaofficial/', video: 'https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRV10.mp4' },
 ]
+
 
 type Reel = (typeof reels)[number]
 
 /* Instagram embed geometry (px, measured at the embed's 320px width). Tweak if the crop is off. */
 const EMBED_W = 320
-const EMBED_HEADER = 56 // profile bar above the video
-const EMBED_VIDEO_H = 400 // height of the video area
+const EMBED_HEADER = 56
+const EMBED_VIDEO_H = 400
 const CARD_RATIO = 16 / 9
 
 function getEmbedSrc(url: string) {
@@ -51,11 +53,9 @@ function InstagramIcon({ size = 15 }: { size?: number }) {
   )
 }
 
-/** Instagram player scaled and positioned so only the video area fills the 9:16 card. */
 function CroppedEmbed({ src, title, width }: { src: string; title: string; width: number }) {
   if (!width) return null
   const cardH = width * CARD_RATIO
-  // scale so the (narrower, shorter) video area covers the whole card, like object-fit: cover
   const k = Math.max(width / EMBED_W, cardH / EMBED_VIDEO_H)
   const tx = -(EMBED_W * k - width) / 2
   const ty = -EMBED_HEADER * k
@@ -78,10 +78,18 @@ function CroppedEmbed({ src, title, width }: { src: string; title: string; width
   )
 }
 
-function ReelCard({ reel }: { reel: Reel }) {
+function ReelCard({
+  reel,
+  scrollerRef,
+  sectionNear,
+}: {
+  reel: Reel
+  scrollerRef: RefObject<HTMLDivElement | null>
+  sectionNear: boolean
+}) {
   const boxRef = useRef<HTMLElement>(null)
   const [width, setWidth] = useState(0)
-  const [near, setNear] = useState(false)
+  const [nearInTrack, setNearInTrack] = useState(false)
   const embedSrc = getEmbedSrc(reel.instagramHref)
 
   useEffect(() => {
@@ -92,20 +100,26 @@ function ReelCard({ reel }: { reel: Reel }) {
     return () => ro.disconnect()
   }, [])
 
-  // Each Instagram player is a whole web page, so only keep one alive while its card is on or
-  // close to the screen. Scrolled far away, it is unmounted and frees its memory and CPU.
+  // Horizontal: is this card on (or one card away from) the visible part of the track?
   useEffect(() => {
     const el = boxRef.current
-    if (!el) return
-    const io = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), {
-      rootMargin: '300px 0px',
+    const root = scrollerRef.current
+    if (!el || !root) return
+    const io = new IntersectionObserver(([entry]) => setNearInTrack(entry.isIntersecting), {
+      root,
+      rootMargin: '0px 400px',
     })
     io.observe(el)
     return () => io.disconnect()
-  }, [])
+  }, [scrollerRef])
+
+  const near = nearInTrack && sectionNear
 
   return (
-    <article ref={boxRef} className="group relative aspect-[9/16] min-w-0 overflow-hidden rounded-[10px] bg-[#d8d0c7]">
+    <article
+      ref={boxRef}
+      className="group relative aspect-[9/16] min-w-0 shrink-0 snap-start overflow-hidden rounded-[10px] bg-[#d8d0c7] basis-[calc((100%-12px)/2)] sm:basis-[calc((100%-32px)/3)] lg:basis-[calc((100%-120px)/5)]"
+    >
       {reel.video ? (
         <InViewVideo src={reel.video} className="absolute inset-0 h-full w-full object-cover" />
       ) : embedSrc ? (
@@ -116,7 +130,6 @@ function ReelCard({ reel }: { reel: Reel }) {
         </div>
       )}
 
-      {/* Soft gradient for legibility (non-blocking so the player stays clickable) */}
       <div className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-b from-black/10 via-transparent to-black/50" />
 
       <div className="absolute inset-x-3 bottom-3 z-[3]">
@@ -147,8 +160,60 @@ function ReelCard({ reel }: { reel: Reel }) {
 }
 
 export default function ReelsSection() {
+  const sectionRef = useRef<HTMLElement>(null)
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  const [sectionNear, setSectionNear] = useState(false)
+  const [overflowing, setOverflowing] = useState(false)
+  const [canPrev, setCanPrev] = useState(false)
+  const [canNext, setCanNext] = useState(false)
+
+  // Vertical: only keep Instagram players alive while the section is near the screen.
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el) return
+    const io = new IntersectionObserver(([entry]) => setSectionNear(entry.isIntersecting), {
+      rootMargin: '300px 0px',
+    })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
+  const update = useCallback(() => {
+    const el = scrollerRef.current
+    if (!el) return
+    const max = el.scrollWidth - el.clientWidth
+    setOverflowing(max > 4)
+    setCanPrev(el.scrollLeft > 4)
+    setCanNext(el.scrollLeft < max - 4)
+  }, [])
+
+  useEffect(() => {
+    const el = scrollerRef.current
+    if (!el) return
+    update()
+    el.addEventListener('scroll', update, { passive: true })
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => {
+      el.removeEventListener('scroll', update)
+      ro.disconnect()
+    }
+  }, [update])
+
+  const scrollByCard = (dir: 1 | -1) => {
+    const el = scrollerRef.current
+    if (!el) return
+    const first = el.children[0] as HTMLElement | undefined
+    const second = el.children[1] as HTMLElement | undefined
+    const step = first && second ? second.offsetLeft - first.offsetLeft : el.clientWidth / 2
+    el.scrollBy({ left: dir * step, behavior: 'smooth' })
+  }
+
+  const navBtn =
+    'flex h-12 w-12 items-center justify-center rounded-full border border-[#201e1d]/25 text-[#201e1d] transition-colors duration-300 hover:bg-[#201e1d] hover:text-white disabled:pointer-events-none disabled:opacity-30'
+
   return (
-    <section className="overflow-hidden bg-[#faf7f2] px-4 py-16 sm:px-6 sm:py-20 lg:px-[4.1%] lg:py-24">
+    <section ref={sectionRef} className="overflow-hidden bg-[#faf7f2] px-4 py-16 sm:px-6 sm:py-20 lg:px-[4.1%] lg:py-24">
       <div className="mx-auto max-w-[1700px]">
         <div className="text-center">
           <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#77706a] sm:text-xs">In Motion</p>
@@ -157,21 +222,26 @@ export default function ReelsSection() {
           </h2>
         </div>
 
-        <div className="mt-12 grid grid-cols-2 gap-3 sm:mt-16 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5 lg:gap-[30px]">
+        <div
+          ref={scrollerRef}
+          className="mt-12 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth sm:mt-16 sm:gap-4 lg:gap-[30px] [&::-webkit-scrollbar]:hidden"
+          style={{ scrollbarWidth: 'none' }}
+        >
           {reels.map((reel) => (
-            <ReelCard key={reel.id} reel={reel} />
+            <ReelCard key={reel.id} reel={reel} scrollerRef={scrollerRef} sectionNear={sectionNear} />
           ))}
         </div>
 
-        <div className="mt-12 flex justify-center sm:mt-14">
-          <Link
-            to="/stories"
-            className="inline-flex min-h-[60px] items-center justify-center gap-3 rounded-[5px] bg-[#201e1d] px-10 py-4 text-[11px] font-semibold uppercase tracking-[0.19em] text-white shadow-[0_10px_30px_rgba(0,0,0,0.16)] transition-colors hover:bg-[#49413b]"
-          >
-            View all reels
-            <ArrowRight size={16} strokeWidth={1.5} />
-          </Link>
-        </div>
+        {overflowing && (
+          <div className="mt-10 flex items-center justify-center gap-4 sm:mt-12">
+            <button type="button" onClick={() => scrollByCard(-1)} disabled={!canPrev} aria-label="Previous reels" className={navBtn}>
+              <ArrowLeft size={18} strokeWidth={1.5} />
+            </button>
+            <button type="button" onClick={() => scrollByCard(1)} disabled={!canNext} aria-label="Next reels" className={navBtn}>
+              <ArrowRight size={18} strokeWidth={1.5} />
+            </button>
+          </div>
+        )}
       </div>
     </section>
   )

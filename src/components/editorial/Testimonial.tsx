@@ -611,7 +611,7 @@ export default function Testimonials() {
             <article
               key={`duplicate-${i}`}
               aria-hidden="true"
-              className="testimonial-card group flex flex-col justify-between bg-cream p-4 md:p-5 lg:p-6"
+              className="testimonial-card group flex flex-col justify-between bg-white p-4 md:p-5 lg:p-6"
             >
               {/* Outer frame */}
               <div className="absolute inset-0 border border-brown/20 pointer-events-none" />
