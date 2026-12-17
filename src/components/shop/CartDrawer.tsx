@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { sized } from '@/lib/img'
 import { AnimatePresence, m } from 'framer-motion'
 import { X, Minus, Plus } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -90,9 +91,9 @@ export default function CartDrawer() {
                         className="shrink-0"
                       >
                         <img
-                          loading="eager"
+                          loading="lazy"
                           decoding="async"
-                          src={item.image}
+                          src={sized(item.image, 240)}
                           alt={item.name}
                           className="w-20 h-28 object-cover object-top bg-cream"
                         />

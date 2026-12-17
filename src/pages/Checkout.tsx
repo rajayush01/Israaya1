@@ -318,7 +318,7 @@ export default function Checkout() {
                 <li key={item.key} className="flex gap-4 py-4 first:pt-0">
                   <div className="relative shrink-0">
                     <img
-                      loading="eager"
+                      loading="lazy"
                       decoding="async"
                       src={item.image}
                       alt={item.name}

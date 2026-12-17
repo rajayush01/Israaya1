@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { sized } from '@/lib/img'
 import { AnimatePresence, m } from 'framer-motion'
 import { X, Search, ArrowRight } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -165,9 +166,9 @@ export default function SearchOverlay() {
                         >
                           <div className="overflow-hidden mb-3 bg-cream">
                             <img
-                              loading="eager"
+                              loading="lazy"
                               decoding="async"
-                              src={p.images[0]}
+                              src={sized(p.images[0], 500)}
                               alt={p.name}
                               className="w-full aspect-[3/4] object-cover object-top transition-transform duration-[1000ms] ease-out group-hover:scale-105"
                             />

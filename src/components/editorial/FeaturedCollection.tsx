@@ -3,6 +3,7 @@ import RevealText from '@/components/ui/RevealText'
 import SectionLabel from '@/components/ui/SectionLabel'
 import { useCatalog } from '@/lib/catalog'
 import type { Product } from '@/data/products'
+import { sized, srcSetOf } from '@/lib/img'
 
 export default function FeaturedCollection() {
   const { products } = useCatalog()
@@ -29,9 +30,11 @@ export default function FeaturedCollection() {
           <RevealText key={p.id} delay={i * 0.1} className="flex flex-col">
             <Link to={`/product/${p.id}`} className="block overflow-hidden group aspect-[3/4] mb-5">
   <img
-    loading="eager"
+    loading="lazy"
     decoding="async"
-    src={p.images[0]}
+    src={sized(p.images[0], 800)}
+    srcSet={srcSetOf(p.images[0], [400, 800, 1200])}
+    sizes="(min-width: 768px) 33vw, 100vw"
     alt={p.name}
     className="w-full h-full object-cover object-top transition-transform duration-[1400ms] ease-out group-hover:scale-105"
   />

@@ -21,7 +21,7 @@ export default function ParallaxSection() {
         style={{ y, willChange: 'transform' }}
         className="absolute inset-x-0 -top-[12%] -bottom-[12%]"
       >
-        <img loading="eager" decoding="async"
+        <img loading="lazy" decoding="async"
           src={parallaxImage}
           alt="Israaya campaign"
           className="w-full h-full object-cover object-center"

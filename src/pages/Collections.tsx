@@ -44,7 +44,7 @@ export default function Collections() {
                 <InViewVideo
                   src={collectionVideo}
                   poster={c.image}
-                  className="w-full h-[620px] md:h-[min(900px,82vh)] object-cover object-top transition-transform duration-[1400ms] ease-out group-hover:scale-[1.03]"
+                  className="w-full h-[620px] md:h-[min(900px,82vh)] object-contain object-top transition-transform duration-[1400ms] ease-out group-hover:scale-[1.03]"
                 />
               </Link>
 

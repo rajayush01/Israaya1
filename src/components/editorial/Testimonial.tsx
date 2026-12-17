@@ -380,6 +380,42 @@ const testimonials = [
     occasion: "Noor Bahar",
     image: placeholderPerson,
   },
+
+  {
+    quote:
+      "I received the outfit a few days ago. I absolutely loved the quality of the fabric, it's so soft and gentle on the skin, which is especially important to me because I have sensitive skin. Everyone loved how the outfit looked on me, too! Thank you so much. I absolutely loved it. 🥰",
+    name: "Ria Batra",
+    occasion: "A beautiful experience",
+    image: placeholderPerson,
+  },
+  {
+    quote:
+      "The fabric quality and work is just wow, it is beautiful. Love my outfit, will purchase more pieces soon. Extremely satisfied.",
+    name: "Jasbir Kaur",
+    occasion: "Craftsmanship & Quality",
+    image: placeholderPerson,
+  },
+  {
+    quote:
+      "Extremely happy with my custom outfits. Matched my vision perfectly and all outfits are beautiful. Everyone asked me about where I bought my outfits from, the design and quality speak for itself. 10/10 experience.",
+    name: "Simran Manocha",
+    occasion: "Custom Creations",
+    image: "https://drive.google.com/uc?export=view&id=195q60kL-j3yHEcv9MbQePecnj3gvk9Vd",
+  },
+  {
+    quote:
+      "Loved my outfit. It fits perfectly. Suits me so well.",
+    name: "Taneesha Adlakha",
+    occasion: "Perfect Fit",
+    image: "https://drive.google.com/uc?export=view&id=138cjv8oVerCNSpYYROrjpPpp6yeXrvQc",
+  },
+  {
+    quote:
+      "Received my outfit. It is so pretty. Especially the quality of hand embroidery is soo good and so intricate. I loved it.",
+    name: "Priyanka Singhal",
+    occasion: "Handcrafted Elegance",
+    image: "https://drive.google.com/uc?export=view&id=1AOZsPnP-TQ0fswEwk9oxlEhCmDwIAOfl",
+  },
 ];
 
 export default function Testimonials() {

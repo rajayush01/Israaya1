@@ -45,7 +45,7 @@ export default function NewsletterPopup() {
             </button>
 
             <div className="hidden md:block h-full">
-              <img loading="eager" decoding="async"
+              <img loading="lazy" decoding="async"
                 src={popupImage}
                 alt="Israaya India"
                 className="w-full h-full object-cover object-top"

@@ -25,7 +25,7 @@ export default function CatalogGrid({
     >
       {products.map((p, i) => (
         <div key={p.id} className="rise-in" style={{ ['--d' as string]: `${Math.min(i, 8) * 55}ms` }}>
-          <ProductCard product={p} />
+          <ProductCard product={p} priority={i < 3} />
         </div>
       ))}
     </div>

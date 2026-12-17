@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { sized } from '@/lib/img'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { ApiError, api, fullNameOf, refreshProfile, signOut, updateProfile, useAuth } from '@/lib/auth'
 import { formatINR } from '@/lib/store'
@@ -184,7 +185,7 @@ export default function Account() {
                     {order.items.map((item, i) => (
                       <li key={i} className="flex items-center gap-4 py-3">
                         {item.coverImage && (
-                          <img src={item.coverImage} alt="" loading="eager" decoding="async" className="w-12 h-16 object-cover object-top bg-cream" />
+                          <img src={sized(item.coverImage, 160)} alt="" loading="lazy" decoding="async" className="w-12 h-16 object-cover object-top bg-cream" />
                         )}
                         <div className="flex-1 min-w-0 text-sm">
                           <p className="font-display text-base leading-tight">{item.title}</p>

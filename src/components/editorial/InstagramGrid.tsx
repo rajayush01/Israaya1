@@ -65,7 +65,7 @@ export default function InstagramGrid() {
                 aria-label="Open Israaya post"
                 data-cursor="View"
               >
-                <img loading="eager" decoding="async"
+                <img loading="lazy" decoding="async"
                   src={img}
                   alt={`Israaya Instagram post ${i + 1}`}
                   className="w-full h-full object-cover object-[50%_50%] transition-transform duration-[1200ms] ease-out group-hover:scale-105"
@@ -137,7 +137,7 @@ export default function InstagramGrid() {
               className="w-full max-w-sm flex flex-col items-center"
             >
               <div className="w-full aspect-[4/5] bg-charcoal border border-softwhite/10 overflow-hidden rounded-2xl">
-                <img loading="eager" decoding="async"
+                <img loading="lazy" decoding="async"
                   src={activeImg}
                   alt="Israaya Instagram post"
                   className="w-full h-full object-cover"

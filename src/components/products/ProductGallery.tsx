@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import { sized } from '@/lib/img'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, m } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react'
@@ -76,9 +77,9 @@ export default function ProductGallery({
       aria-label={`View image ${i + 1}`}
     >
       <img
-        loading="eager"
+        loading="lazy"
         decoding="async"
-        src={img}
+        src={sized(img, 220)}
         alt={`${name} thumbnail ${i + 1}`}
         className="w-full aspect-[3/4] object-cover object-top"
       />
@@ -139,7 +140,7 @@ export default function ProductGallery({
             ) : (
               <m.img
                 key={`img-${active}`}
-                src={images[active]}
+                src={sized(images[active], 1400)}
                 alt={`${name} ${active + 1}`}
                 loading="eager"
                 decoding="async"
@@ -208,7 +209,7 @@ export default function ProductGallery({
             >
               <img
                 key={active}
-                src={images[active]}
+                src={sized(images[active], 2000)}
                 alt={`${name} ${active + 1}`}
                 decoding="async"
                 onClick={(e) => e.stopPropagation()}

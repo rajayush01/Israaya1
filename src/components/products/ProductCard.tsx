@@ -1,9 +1,13 @@
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Plus, X } from 'lucide-react'
 import type { Product } from '@/data/products'
 import { useStore } from '@/lib/store'
 import { FALLBACK_SIZES } from '@/lib/sizes'
+import { sized, srcSetOf } from '@/lib/img'
+
+const CARD_SIZES = '(min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw'
+const CARD_WIDTHS = [360, 600, 900]
 
 const ASPECTS = {
   portrait: 'aspect-[3/4]',
@@ -11,16 +15,21 @@ const ASPECTS = {
   square: 'aspect-square',
 } as const
 
-export default function ProductCard({
+function ProductCard({
   product,
   aspect = 'portrait',
+  priority = false,
 }: {
   product: Product
   aspect?: keyof typeof ASPECTS
+  /** First-row cards: load immediately. Everything else is lazy. */
+  priority?: boolean
 }) {
   const addToCart = useStore((s) => s.addToCart)
   const [picking, setPicking] = useState(false)
   const [justAdded, setJustAdded] = useState<string | null>(null)
+  // The hover photo is only requested once the shopper actually hovers/touches the card.
+  const [warm, setWarm] = useState(false)
 
   const hasVariants = Boolean(product.variants?.length)
   // API products know their real stock; local seed products fall back to the standard size run.
@@ -35,7 +44,13 @@ export default function ProductCard({
   }
 
   return (
-    <article className="group" data-cursor="View">
+    <article
+      className="group"
+      data-cursor="View"
+      onPointerEnter={() => !warm && setWarm(true)}
+      onTouchStart={() => !warm && setWarm(true)}
+      style={priority ? undefined : { contentVisibility: 'auto', containIntrinsicSize: 'auto 520px' }}
+    >
       <div className={`relative overflow-hidden bg-cream ${ASPECTS[aspect]}`}>
         <Link
           to={`/product/${product.id}`}
@@ -43,17 +58,22 @@ export default function ProductCard({
           className="absolute inset-0 block"
         >
           <img
-            loading="eager"
+            loading={priority ? 'eager' : 'lazy'}
             decoding="async"
-            src={product.images[0]}
+            {...(priority ? { fetchPriority: 'high' as const } : {})}
+            src={sized(product.images[0], 600)}
+            srcSet={srcSetOf(product.images[0], CARD_WIDTHS)}
+            sizes={CARD_SIZES}
             alt={product.name}
             className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03]"
           />
-          {product.images[1] && (
+          {warm && product.images[1] && (
             <img
-              loading="eager"
+              loading="lazy"
               decoding="async"
-              src={product.images[1]}
+              src={sized(product.images[1], 600)}
+              srcSet={srcSetOf(product.images[1], CARD_WIDTHS)}
+              sizes={CARD_SIZES}
               alt=""
               aria-hidden="true"
               className="absolute inset-0 w-full h-full object-cover object-top opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100"
@@ -134,3 +154,5 @@ export default function ProductCard({
     </article>
   )
 }
+
+export default memo(ProductCard)

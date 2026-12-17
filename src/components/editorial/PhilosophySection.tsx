@@ -48,7 +48,7 @@ export default function PhilosophySection() {
                   <img
                     src={philosophyImages[0].url}
                     alt={philosophyImages[0].alt}
-                    loading="eager"
+                    loading="lazy"
                     decoding="async"
                     className="h-full w-full object-cover object-top"
                   />
@@ -72,7 +72,7 @@ export default function PhilosophySection() {
                   <img
                     src={philosophyImages[1].url}
                     alt={philosophyImages[1].alt}
-                    loading="eager"
+                    loading="lazy"
                     decoding="async"
                     className="h-full w-full object-cover object-top"
                   />

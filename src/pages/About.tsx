@@ -768,7 +768,7 @@ function Chapter({
           src={src}
           alt={alt}
           decoding="async"
-          loading="eager"
+          loading="lazy"
           className="absolute inset-0 h-full w-full object-cover will-change-transform"
           style={{ scale: imageScale }}
         />
@@ -825,7 +825,7 @@ function QuoteBand() {
           src={IMG.quote}
           alt="Israaya craft"
           decoding="async"
-          loading="eager"
+          loading="lazy"
           className="h-full w-full object-cover will-change-transform"
           style={{ scale }}
         />
@@ -866,7 +866,7 @@ function ClosingCard() {
             src={IMG.closing}
             alt="Israaya, made in India, made for the world"
             decoding="async"
-            loading="eager"
+            loading="lazy"
             className="h-full w-full object-cover will-change-transform"
             style={{ scale }}
           />

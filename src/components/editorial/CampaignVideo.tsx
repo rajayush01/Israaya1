@@ -27,7 +27,7 @@ export default function CampaignVideo() {
         className="relative bg-charcoal"
         style={{ clipPath: 'polygon(0 7%, 100% 0%, 100% 93%, 0% 100%)' }}
       >
-        <img loading="eager" decoding="async"
+        <img loading="lazy" decoding="async"
           src={reelImage}
           alt="Israaya in motion"
           className="absolute inset-0 w-full h-full object-cover"
@@ -89,7 +89,7 @@ export default function CampaignVideo() {
             >
               {/* Replace with an embedded Instagram reel (blockquote embed) once the
                   live reel URL from @israayaindiaofficial is available. */}
-              <img loading="eager" decoding="async"
+              <img loading="lazy" decoding="async"
                 src={reelImage}
                 alt="Campaign placeholder"
                 className="w-full h-full object-cover"

@@ -51,7 +51,7 @@ export default function CraftSection() {
                   {/* offset outline arch */}
                   <div className="absolute -top-3 -left-3 inset-x-3 bottom-3 rounded-t-[999px] border border-burgundy/30 pointer-events-none" />
                   <img
-                    loading="eager"
+                    loading="lazy"
                     decoding="async"
                     src={sized(craftImageLarge, 'half')}
                     alt="Hand embroidery detail"
@@ -62,7 +62,7 @@ export default function CraftSection() {
 
               <RevealText delay={0.25} className="absolute -right-[18%] -bottom-[12%] w-[44%]">
                 <img
-                  loading="eager"
+                  loading="lazy"
                   decoding="async"
                   src={sized(craftImageSmall, 'card')}
                   alt="Fabric detail"

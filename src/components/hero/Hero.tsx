@@ -117,18 +117,41 @@ export default function Hero() {
     const video = videoRef.current
     if (!video) return
 
-    // Defer video loading slightly so the poster can appear first.
-    const timeoutId = window.setTimeout(() => {
-      video.load()
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+    const constrained =
+      Boolean(conn?.saveData) ||
+      conn?.effectiveType === 'slow-2g' ||
+      conn?.effectiveType === '2g' ||
+      conn?.effectiveType === '3g'
+    // Phones on weak networks keep the (fast) poster instead of downloading the video.
+    if (constrained) return
 
-      // Explicitly attempt playback for browsers that permit autoplay.
-      video.play().catch(() => {
-        // Keep the poster visible if playback is blocked.
-      })
-    }, 500)
+    let visible = true
+    const sync = () => {
+      if (visible && !document.hidden) video.play().catch(() => {})
+      else video.pause()
+    }
+
+    // Stop decoding the moment the hero scrolls away, and when the tab is hidden.
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      sync()
+    }, { threshold: 0.05 })
+    io.observe(video)
+    document.addEventListener('visibilitychange', sync)
+
+    // Start the video only after the poster has painted and the browser is idle.
+    const start = () => {
+      video.load()
+      sync()
+    }
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }
+    const timeoutId = window.setTimeout(() => (w.requestIdleCallback ? w.requestIdleCallback(start, { timeout: 2500 }) : start()), 800)
 
     return () => {
       window.clearTimeout(timeoutId)
+      io.disconnect()
+      document.removeEventListener('visibilitychange', sync)
     }
   }, [reduceMotion])
 
@@ -155,7 +178,6 @@ export default function Hero() {
         {!reduceMotion && (
           <video
             ref={videoRef}
-            autoPlay
             muted
             loop
             playsInline

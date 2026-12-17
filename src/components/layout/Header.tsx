@@ -58,10 +58,10 @@ export default function Header() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1.2, delay: 0.6, ease: [0.25, 1, 0.5, 1] }}
         className={`fixed top-2 sm:top-3 lg:top-5 inset-x-2 sm:inset-x-4 lg:inset-x-8 mx-auto max-w-[1400px] z-50
-          rounded-full border backdrop-blur-md
+          rounded-full border
           transition-[background-color,border-color,box-shadow] duration-500 ${
             showTransparent
-              ? 'bg-black/10 border-white/15 shadow-none'
+              ? 'bg-black/25 border-white/15 shadow-none'
               : 'bg-ivory/90 border-charcoal/10 shadow-[0_8px_30px_rgba(0,0,0,0.08)]'
           }`}
       >
