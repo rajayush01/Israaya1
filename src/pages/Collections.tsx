@@ -8,7 +8,7 @@ const collectionVideo =
   'https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/IsrayaaFinalwebp/VID-11-compressed.mp4'
 
 export default function Collections() {
-  const { products } = useCatalog()
+  const { products, loading } = useCatalog()
 
   const countFor = (c: (typeof collections)[number]) =>
     products.filter(
@@ -51,7 +51,7 @@ export default function Collections() {
               <div>
                 <p className="text-[10px] tracking-label uppercase text-brown/50 mb-3">
                   {c.chapter}
-                  {count > 0 && ` · ${count} ${count === 1 ? 'piece' : 'pieces'}`}
+                  {!loading && count > 0 && ` · ${count} ${count === 1 ? 'piece' : 'pieces'}`}
                 </p>
 
                 <p className="font-display text-2xl md:text-3xl mb-4">{c.name}</p>

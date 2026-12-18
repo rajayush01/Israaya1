@@ -5,13 +5,14 @@ import { X, Search, ArrowRight } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useStore } from '@/lib/store'
 import { useCatalog } from '@/lib/catalog'
+import DataLoader from '@/components/ui/DataLoader'
 import { buildIndex, buildSuggestions, searchProducts } from '@/lib/search'
 import useScrollLock from '@/hooks/useScrollLock'
 
 const MAX_RESULTS = 8
 
 export default function SearchOverlay() {
-  const { products } = useCatalog()
+  const { products, loading } = useCatalog()
   const isSearchOpen = useStore((s) => s.isSearchOpen)
   const setSearchOpen = useStore((s) => s.setSearchOpen)
   const navigate = useNavigate()
@@ -138,7 +139,9 @@ export default function SearchOverlay() {
                     : 'Featured Pieces'}
                 </p>
 
-                {showing.length === 0 ? (
+                {loading ? (
+                  <DataLoader label="Loading pieces" className="min-h-[30vh]" />
+                ) : showing.length === 0 ? (
                   <div className="py-10">
                     <p className="text-sm text-brown/60 mb-5">No pieces match your search.</p>
                     <div className="flex flex-wrap gap-2">

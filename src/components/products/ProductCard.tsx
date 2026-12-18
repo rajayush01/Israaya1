@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { Plus, X } from 'lucide-react'
 import type { Product } from '@/data/products'
 import { useStore } from '@/lib/store'
-import { FALLBACK_SIZES } from '@/lib/sizes'
 import { sized, srcSetOf } from '@/lib/img'
 
 const CARD_SIZES = '(min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw'
@@ -32,8 +31,7 @@ function ProductCard({
   const [warm, setWarm] = useState(false)
 
   const hasVariants = Boolean(product.variants?.length)
-  // API products know their real stock; local seed products fall back to the standard size run.
-  const sizes = hasVariants ? product.sizes ?? [] : product.sizes?.length ? product.sizes : FALLBACK_SIZES
+  const sizes = product.sizes ?? []
   const soldOut = hasVariants && sizes.length === 0
 
   const quickAdd = (size: string) => {

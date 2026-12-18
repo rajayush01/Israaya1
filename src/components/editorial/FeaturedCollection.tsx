@@ -3,10 +3,11 @@ import RevealText from '@/components/ui/RevealText'
 import SectionLabel from '@/components/ui/SectionLabel'
 import { useCatalog } from '@/lib/catalog'
 import type { Product } from '@/data/products'
+import DataLoader from '@/components/ui/DataLoader'
 import { sized, srcSetOf } from '@/lib/img'
 
 export default function FeaturedCollection() {
-  const { products } = useCatalog()
+  const { products, loading } = useCatalog()
   const featured = products.slice(0, 3)
 
   return (
@@ -25,6 +26,7 @@ export default function FeaturedCollection() {
         </RevealText>
       </div>
 
+      {loading ? <DataLoader label="Loading pieces" /> : (
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-14">
         {featured.map((p, i) => (
           <RevealText key={p.id} delay={i * 0.1} className="flex flex-col">
@@ -43,6 +45,7 @@ export default function FeaturedCollection() {
           </RevealText>
         ))}
       </div>
+      )}
     </section>
   )
 }

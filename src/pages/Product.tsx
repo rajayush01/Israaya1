@@ -4,12 +4,12 @@ import { m, AnimatePresence } from 'framer-motion'
 import { ChevronDown, Heart } from 'lucide-react'
 import type { Product as CatalogProduct } from '@/data/products'
 import { useCatalog } from '@/lib/catalog'
+import DataLoader from '@/components/ui/DataLoader'
 import { useStore } from '@/lib/store'
 import RevealText from '@/components/ui/RevealText'
 import ProductCard from '@/components/products/ProductCard'
 import ProductGallery from '@/components/products/ProductGallery'
 import SizeGuideModal from '@/components/ui/SizeGuideModal'
-import { FALLBACK_SIZES as fallbackSizes } from '@/lib/sizes'
 
 type ProductVariantOption = {
   id: string
@@ -107,11 +107,11 @@ export default function Product() {
       }
     : product
 
-  if (!product && loading) return <div className="min-h-[50vh] pt-40 text-center">Loading piece…</div>
+  if (!product && loading) return <div className="pt-40"><DataLoader label="Loading piece" /></div>
   if (!product) return <Navigate to="/shop" replace />
 
   const related = products.filter((p) => p.id !== product.id && p.category === product.category).slice(0, 3)
-  const sizes: string[] = selectedVariant ? selectedVariant.sizes : product.sizes?.length ? product.sizes : fallbackSizes
+  const sizes: string[] = selectedVariant ? selectedVariant.sizes : product.sizes ?? []
   const isWishlisted = wishlist.includes(product.id)
   const unavailable = Boolean(selectedVariant) && sizes.length === 0
 

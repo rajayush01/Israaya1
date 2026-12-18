@@ -4,9 +4,10 @@ import RevealText from '@/components/ui/RevealText'
 import CatalogGrid from '@/components/products/CatalogGrid'
 import { collections } from '@/data/collections'
 import { useCatalog } from '@/lib/catalog'
+import DataLoader from '@/components/ui/DataLoader'
 
 export default function CollectionDetail() {
-  const { products } = useCatalog()
+  const { products, loading } = useCatalog()
   const { slug } = useParams()
   const collection = collections.find((c) => c.slug === slug)
 
@@ -54,17 +55,21 @@ export default function CollectionDetail() {
           <span className="font-display text-3xl md:text-4xl leading-none align-[-0.3em] ml-1 text-brown/40">&rdquo;</span>
         </RevealText>
 
-        {pieces.length > 0 && (
+        {!loading && pieces.length > 0 && (
           <p className="text-[11px] tracking-label uppercase text-brown/50 border-b border-charcoal/10 pb-4 mb-10">
             {pieces.length} {pieces.length === 1 ? 'piece' : 'pieces'}
           </p>
         )}
 
-        <CatalogGrid
-          products={pieces}
-          resetKey={collection.slug}
-          empty={<p className="text-brown/60">Pieces from this collection are being added.</p>}
-        />
+        {loading ? (
+          <DataLoader label="Loading pieces" />
+        ) : (
+          <CatalogGrid
+            products={pieces}
+            resetKey={collection.slug}
+            empty={<p className="text-brown/60">Pieces from this collection are being added.</p>}
+          />
+        )}
       </div>
     </div>
   )

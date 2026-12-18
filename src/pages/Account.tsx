@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import DataLoader from '@/components/ui/DataLoader'
 import { sized } from '@/lib/img'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { ApiError, api, fullNameOf, refreshProfile, signOut, updateProfile, useAuth } from '@/lib/auth'
@@ -146,7 +147,7 @@ export default function Account() {
           <h2 className="text-xs tracking-label uppercase mb-6 pb-3 border-b border-charcoal/10">Order history</h2>
 
           {ordersError && <p role="alert" className="text-sm text-burgundy">{ordersError}</p>}
-          {!ordersError && orders === null && <p className="text-sm text-brown/60">Loading your orders…</p>}
+          {!ordersError && orders === null && <DataLoader label="Loading your orders" className="min-h-[20vh]" />}
           {orders && orders.length === 0 && (
             <div className="py-10 text-center">
               <p className="text-brown/60 mb-6">You have not placed an order yet.</p>

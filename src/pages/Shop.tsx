@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import RevealText from '@/components/ui/RevealText'
 import CatalogGrid from '@/components/products/CatalogGrid'
 import { useCatalog } from '@/lib/catalog'
+import DataLoader from '@/components/ui/DataLoader'
 import { buildIndex, buildSuggestions, searchProducts } from '@/lib/search'
 
 const FILTERS = [
@@ -30,7 +31,7 @@ const isFilter = (v: string | null): v is FilterKey => FILTERS.some((f) => f.key
 const isSort = (v: string | null): v is SortOption => SORT_OPTIONS.some((o) => o === v)
 
 export default function Shop() {
-  const { products } = useCatalog()
+  const { products, loading } = useCatalog()
   const [params, setParams] = useSearchParams()
 
   // Filter, sort and search live in the URL so Back / refresh / shared links keep the same view.
@@ -141,7 +142,7 @@ export default function Shop() {
 
           <div className="flex items-center justify-between md:justify-end gap-6 text-xs tracking-label uppercase">
             <span className="text-[11px] text-brown/50 normal-case tracking-normal" aria-live="polite">
-              {filtered.length} {filtered.length === 1 ? 'piece' : 'pieces'}
+              {loading ? '' : `${filtered.length} ${filtered.length === 1 ? 'piece' : 'pieces'}`}
             </span>
             <div className="flex items-center gap-2">
               <label htmlFor="sort" className="text-brown/50">Sort by</label>
@@ -162,7 +163,9 @@ export default function Shop() {
       </div>
 
       <div className="max-w-[1600px] mx-auto px-6 md:px-10">
-        {comingSoon ? (
+        {loading ? (
+          <DataLoader label="Loading pieces" />
+        ) : comingSoon ? (
           <div className="flex flex-col items-center text-center py-20 md:py-28 border-y border-charcoal/10">
             <span className="text-[10px] tracking-label uppercase text-brown/60">Autumn/Winter &rsquo;26/&rsquo;27</span>
             <p className="font-display text-2xl md:text-3xl mt-4">Coming soon</p>

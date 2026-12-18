@@ -14,16 +14,15 @@ import ReelsSection from '@/components/editorial/ReelsSection'
 
 import {CloserLook,Promises} from '../components/Sections'
 import { useCatalog } from '@/lib/catalog'
-
-const fallbackMarquee = 'Made in India, made for the world · A new chapter · A new world · Made in India, made for the world · A new chapter · A new world · Made in India, made for the world · A new chapter · A new world · Made in India, made for the world · A new chapter · A new world · Made in India, made for the world · A new chapter · A new world ·'
+import DataLoader from '@/components/ui/DataLoader'
 
 export default function Home() {
-  const { marqueeText } = useCatalog()
+  const { marqueeText, loading } = useCatalog()
 
   return (
     <>
       <Hero />
-      <Marquee text={marqueeText || fallbackMarquee} />
+      {loading ? <DataLoader label="" className="py-6" /> : marqueeText ? <Marquee text={marqueeText} /> : null}
       {/* <StorefrontBanners />  */}
       <BrandIntro />
       {/* <FeaturedCollection /> */}

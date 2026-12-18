@@ -51,7 +51,7 @@ import RevealText from '@/components/ui/RevealText'
 import SectionLabel from '@/components/ui/SectionLabel'
 import ProductCard from '@/components/products/ProductCard'
 import { useCatalog } from '@/lib/catalog'
-import { products as fallbackProducts } from '@/data/products'
+import DataLoader from '@/components/ui/DataLoader'
 
 const featuredProducts = [
   { id: 'sitara-chandni', names: ['sitara chandni', 'white anarkali'] },
@@ -64,12 +64,11 @@ const featuredProducts = [
 const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '')
 
 export default function StorySection() {
-  const { products } = useCatalog()
+  const { products, loading } = useCatalog()
   const cards = featuredProducts.map(({ id, names }) => {
-    const apiProduct = products.find((product) =>
+    return products.find((product) =>
       product.id === id || names.some((name) => normalize(product.name).includes(normalize(name))),
     )
-    return apiProduct ?? fallbackProducts.find((product) => product.id === id)
   }).filter((product) => product !== undefined)
 
   return (
@@ -81,6 +80,7 @@ export default function StorySection() {
         Pieces with a story.
       </RevealText>
 
+      {loading ? <DataLoader label="Loading pieces" /> : (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-x-6 gap-y-12">
         {cards.map((product, i) => (
           <RevealText key={product.id} delay={i * 0.08}>
@@ -88,6 +88,7 @@ export default function StorySection() {
           </RevealText>
         ))}
       </div>
+      )}
     </section>
   )
 }

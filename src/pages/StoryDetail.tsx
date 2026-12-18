@@ -2,9 +2,10 @@ import { useParams, Navigate, Link } from 'react-router-dom'
 import RevealText from '@/components/ui/RevealText'
 import { stories } from '@/data/collections'
 import { useCatalog } from '@/lib/catalog'
+import DataLoader from '@/components/ui/DataLoader'
 
 export default function StoryDetail() {
-  const { products } = useCatalog()
+  const { products, loading } = useCatalog()
   const { slug } = useParams()
   const story = stories.find((s) => s.slug === slug)
 
@@ -46,7 +47,9 @@ export default function StoryDetail() {
           </RevealText>
         )}
 
-        {relatedProduct && (
+        {loading && <DataLoader label="" className="border-t border-charcoal/10 pt-10 min-h-[120px]" />}
+
+        {!loading && relatedProduct && (
           <RevealText className="border-t border-charcoal/10 pt-10 flex items-center justify-between">
             <div>
               <p className="text-[10px] tracking-label uppercase text-brown/50 mb-1">Shop the piece</p>

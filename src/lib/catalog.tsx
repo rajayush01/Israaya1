@@ -88,7 +88,7 @@ function mapProduct(value: unknown): Product {
 }
 
 export function CatalogProvider({ children }: { children: ReactNode }) {
-  const [products, setProducts] = useState<Product[]>(fallbackProducts)
+  const [products, setProducts] = useState<Product[]>([])
   const [categories, setCategories] = useState<CatalogCategory[]>([])
   const [announcements, setAnnouncements] = useState<Announcement[]>([])
   const [popupBanner, setPopupBanner] = useState<StorefrontPopup | null>(null)
@@ -97,42 +97,55 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true
-    const controller = new AbortController()
-    const timeout = window.setTimeout(() => controller.abort(), 8000)
-    const get = async (path: string) => {
-      const response = await fetch(`${API_BASE}/storefront/${path}`, { signal: controller.signal })
+    let retryTimer = 0
+    let controller: AbortController | null = null
+
+    const get = async (path: string, signal: AbortSignal) => {
+      const response = await fetch(`${API_BASE}/storefront/${path}`, { signal })
       if (!response.ok) throw new Error(`Storefront API returned ${response.status}`)
       return response.json()
     }
 
-    Promise.all([get('products'), get('categories'), get('banners'), get('marquee')])
-      .then(([productResponse, categoryResponse, bannerResponse, marqueeResponse]) => {
-        if (!active) return
-        const loadedProducts = list(record(productResponse).data).map(mapProduct).filter((item) => item.images.length > 0 || Boolean(item.videos?.length))
-        setProducts(loadedProducts)
-        setCategories(list(record(categoryResponse).data).map((item) => ({ name: String(item.name), slug: String(item.slug || '') })))
-        const bannerData = record(record(bannerResponse).data)
-        setAnnouncements(list(bannerData.announcements).map((item) => ({ id: String(item._id), message: String(item.message || '') })))
-        const popup = record(bannerData.popupBanner)
-        if (popup._id) setPopupBanner({
-          title: String(popup.title || ''),
-          subtitle: String(popup.subtitle || ''),
-          image: String(popup.image || ''),
-          buttonText: String(popup.buttonText || 'Explore'),
-          buttonLink: String(popup.buttonLink || '/shop'),
+    // No local fallback: until the API answers, `loading` stays true and the UI shows a loader.
+    // Failed attempts are retried in the background.
+    const load = (attempt: number) => {
+      controller = new AbortController()
+      const { signal } = controller
+      const timeout = window.setTimeout(() => controller?.abort(), 15000)
+
+      Promise.all([get('products', signal), get('categories', signal), get('banners', signal), get('marquee', signal)])
+        .then(([productResponse, categoryResponse, bannerResponse, marqueeResponse]) => {
+          if (!active) return
+          const loadedProducts = list(record(productResponse).data).map(mapProduct).filter((item) => item.images.length > 0 || Boolean(item.videos?.length))
+          setProducts(loadedProducts)
+          setCategories(list(record(categoryResponse).data).map((item) => ({ name: String(item.name), slug: String(item.slug || '') })))
+          const bannerData = record(record(bannerResponse).data)
+          setAnnouncements(list(bannerData.announcements).map((item) => ({ id: String(item._id), message: String(item.message || '') })))
+          const popup = record(bannerData.popupBanner)
+          if (popup._id) setPopupBanner({
+            title: String(popup.title || ''),
+            subtitle: String(popup.subtitle || ''),
+            image: String(popup.image || ''),
+            buttonText: String(popup.buttonText || 'Explore'),
+            buttonLink: String(popup.buttonLink || '/shop'),
+          })
+          setMarqueeText(String(record(record(marqueeResponse).data).text || ''))
+          setLoading(false)
         })
-        setMarqueeText(String(record(record(marqueeResponse).data).text || ''))
-      })
-      .catch((error) => console.warn('Using local catalog until storefront API is available:', error))
-      .finally(() => {
-        window.clearTimeout(timeout)
-        if (active) setLoading(false)
-      })
+        .catch((error) => {
+          if (!active) return
+          console.warn('Storefront API unavailable, retrying:', error)
+          retryTimer = window.setTimeout(() => load(attempt + 1), Math.min(1500 * (attempt + 1), 8000))
+        })
+        .finally(() => window.clearTimeout(timeout))
+    }
+
+    load(0)
 
     return () => {
       active = false
-      window.clearTimeout(timeout)
-      controller.abort()
+      window.clearTimeout(retryTimer)
+      controller?.abort()
     }
   }, [])
 
