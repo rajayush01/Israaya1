@@ -46,7 +46,19 @@ export const CATEGORIES = [
   { label: "Best Sellers", src: img(7968), to: "/new-in" },
 ];
 
-export const CLOSER_LOOK = [7972, 7973, 7974, 7975, 7976, 7977, 7978, 7979].map(img);
+// export const CLOSER_LOOK = [7972, 7973, 7974, 7975, 7976, 7977, 7978, 7979].map(img);
+export const CLOSER_LOOK = [
+  "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ASI1.webp",
+  "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ASI10.webp",
+  "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ASI2.webp",
+  "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ASI3.webp",
+  "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ASI4.webp",
+  "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ASI5.webp",
+  "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ASI6.webp",
+  "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ASI7.JPG",
+  "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ASI8.JPG",
+  "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ASI9.webp",
+];
 
 export const PROMISES = [
   { icon: "leaf", title: "Natural Fabrics", text: "Premium fabrics, consciously sourced" },
