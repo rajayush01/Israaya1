@@ -407,7 +407,7 @@ const testimonials = [
       "Loved my outfit. It fits perfectly. Suits me so well.",
     name: "Taneesha Adlakha",
     occasion: "Perfect Fit",
-    image: "https://drive.google.com/uc?export=view&id=138cjv8oVerCNSpYYROrjpPpp6yeXrvQc",
+    image: "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRA3.jpg",
   },
   {
     quote:
