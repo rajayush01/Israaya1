@@ -400,7 +400,7 @@ const testimonials = [
       "Extremely happy with my custom outfits. Matched my vision perfectly and all outfits are beautiful. Everyone asked me about where I bought my outfits from, the design and quality speak for itself. 10/10 experience.",
     name: "Simran Manocha",
     occasion: "Custom Creations",
-    image: "https://drive.google.com/uc?export=view&id=195q60kL-j3yHEcv9MbQePecnj3gvk9Vd",
+    image: "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRAI1.jpg",
   },
   {
     quote:
@@ -414,7 +414,7 @@ const testimonials = [
       "Received my outfit. It is so pretty. Especially the quality of hand embroidery is soo good and so intricate. I loved it.",
     name: "Priyanka Singhal",
     occasion: "Handcrafted Elegance",
-    image: "https://drive.google.com/uc?export=view&id=1AOZsPnP-TQ0fswEwk9oxlEhCmDwIAOfl",
+    image: "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRAI2.jpg",
   },
 ];
 
