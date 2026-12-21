@@ -29,6 +29,8 @@ function ProductCard({
   const [justAdded, setJustAdded] = useState<string | null>(null)
   // The hover photo is only requested once the shopper actually hovers/touches the card.
   const [warm, setWarm] = useState(false)
+  // Spinner stays up until the main photo has arrived.
+  const [imageReady, setImageReady] = useState(!product.images[0])
 
   const hasVariants = Boolean(product.variants?.length)
   const sizes = product.sizes ?? []
@@ -50,6 +52,11 @@ function ProductCard({
       style={priority ? undefined : { contentVisibility: 'auto', containIntrinsicSize: 'auto 520px' }}
     >
       <div className={`relative overflow-hidden bg-cream ${ASPECTS[aspect]}`}>
+        {!imageReady && (
+          <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
+            <span className="block w-8 h-8 rounded-full border border-charcoal/15 border-t-champagne animate-spin" />
+          </span>
+        )}
         <Link
           to={`/product/${product.id}`}
           aria-label={`View ${product.name}`}
@@ -63,6 +70,14 @@ function ProductCard({
             srcSet={srcSetOf(product.images[0], CARD_WIDTHS)}
             sizes={CARD_SIZES}
             alt={product.name}
+            ref={(el) => {
+              if (el?.complete && el.naturalWidth > 0) setImageReady(true)
+            }}
+            onLoad={() => setImageReady(true)}
+            onError={(e) => {
+              // Still incomplete means the global fallback is retrying with the original URL.
+              if (e.currentTarget.complete) setImageReady(true)
+            }}
             className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03]"
           />
           {warm && product.images[1] && (

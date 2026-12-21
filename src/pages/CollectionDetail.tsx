@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useParams, Navigate } from 'react-router-dom'
+import { m, useReducedMotion } from 'framer-motion'
 import RevealText from '@/components/ui/RevealText'
 import CatalogGrid from '@/components/products/CatalogGrid'
 import { collections } from '@/data/collections'
@@ -32,7 +33,7 @@ export default function CollectionDetail() {
           fetchPriority="high"
           src={collection.image}
           alt={collection.name}
-          className="absolute inset-0 w-full h-full object-cover object-top opacity-80"
+          className="absolute inset-0 w-full h-full object-cover object-[center_50%] opacity-80"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-charcoal/70 via-charcoal/10 to-transparent" />
         <div className="relative h-full max-w-[1600px] mx-auto px-6 md:px-10 flex flex-col justify-end pb-16">

@@ -39,7 +39,7 @@ export default function Collections() {
               <Link
                 to={`/collections/${c.slug}`}
                 aria-label={`Shop the ${c.name} collection`}
-                className={`block overflow-hidden group bg-charcoal ${i % 2 === 1 ? 'md:order-2' : ''}`}
+                className={`block overflow-hidden group ${i % 2 === 1 ? 'md:order-2' : ''}`}
               >
                 <InViewVideo
                   src={collectionVideo}

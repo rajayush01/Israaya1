@@ -109,6 +109,7 @@ import CartDrawer from '@/components/shop/CartDrawer'
 import SearchOverlay from '@/components/shop/SearchOverlay'
 import NewsletterPopup from '@/components/shop/NewsletterPopup'
 import Loader from '@/components/ui/Loader'
+import DataLoader from '@/components/ui/DataLoader'
 import ScrollToTop, { scrollToTopNow } from '@/components/layout/ScrollToTop'
 
 import Home from '@/pages/Home'
@@ -133,7 +134,13 @@ const CheckoutSuccess = lazy(() => import('@/pages/CheckoutSuccess'))
 import { CatalogProvider } from '@/lib/catalog'
 // import { refreshProfile, useAuth } from '@/lib/auth'
 
-function PageTransition({ children }: { children: ReactNode }) {
+function PageTransition({
+  children,
+  fallback = <div className="min-h-[70vh]" />,
+}: {
+  children: ReactNode
+  fallback?: ReactNode
+}) {
   return (
     <m.div
       initial={{ opacity: 0 }}
@@ -152,7 +159,7 @@ function PageTransition({ children }: { children: ReactNode }) {
         },
       }}
     >
-      <Suspense fallback={<div className="min-h-[70vh]" />}>{children}</Suspense>
+      <Suspense fallback={fallback}>{children}</Suspense>
     </m.div>
   )
 }
@@ -172,7 +179,11 @@ function AnimatedRoutes() {
         />
         <Route
           path="/shop"
-          element={<PageTransition><Shop /></PageTransition>}
+          element={
+            <PageTransition fallback={<DataLoader label="Loading pieces" className="min-h-[70vh]" />}>
+              <Shop />
+            </PageTransition>
+          }
         />
         <Route
           path="/product/:id"

@@ -97,14 +97,14 @@ export default function Header() {
               decoding="async"
               src={logo1}
               alt="Israaya Logo"
-              className="h-5 sm:h-6 lg:h-7 xl:h-8 w-auto -mb-4 sm:-mb-5"
+              className="h-5 w-5 sm:w-auto sm:h-6 lg:h-7 xl:h-8 w-auto -mb-4 sm:-mb-5"
             />
             <img
               loading="eager"
               decoding="async"
               src={logo}
               alt="Israaya Logo"
-              className="h-11 sm:h-14 lg:h-14 xl:h-16 w-auto -mb-2"
+              className="h-11 w-24 object-contain sm:w-auto sm:h-14 lg:h-14 xl:h-16 w-auto -mb-2"
             />
           </Link>
 
