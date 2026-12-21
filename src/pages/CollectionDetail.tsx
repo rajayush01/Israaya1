@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
 import { useParams, Navigate } from 'react-router-dom'
-import { m, useReducedMotion } from 'framer-motion'
 import RevealText from '@/components/ui/RevealText'
 import CatalogGrid from '@/components/products/CatalogGrid'
 import { collections } from '@/data/collections'
