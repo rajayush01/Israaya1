@@ -135,9 +135,16 @@ export default function Product() {
 
         {/* Info: scrolls normally until everything has been read */}
         <div className="pb-16 md:pb-24 md:pt-2">
-          <p className="text-[10px] tracking-label uppercase text-brown/50 mb-2">
+          {/* <p className="text-[10px] tracking-label uppercase text-brown/50 mb-2">
             {product.collection}{product.chapter ? ` · ${product.chapter}` : ''}
-          </p>
+          </p> */}
+
+          <p className="text-[10px] tracking-label uppercase text-brown/50 mb-2">
+  {product.collection}
+  {product.chapter
+    ? ` · ${product.chapter === "Autumn/Winter ‘26/’27" ? "Nikhaar" : product.chapter}`
+    : ""}
+</p>
           <h1 className="font-display text-2xl md:text-3xl mb-1">{product.name}</h1>
           {selectedVariant ? (
             <div className="flex flex-wrap items-center gap-2 mb-5" role="group" aria-label="Colour">
