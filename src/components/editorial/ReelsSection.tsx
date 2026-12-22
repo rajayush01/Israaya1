@@ -27,6 +27,9 @@ const reels: {
   { id: 8, product: 'The Signature Look', productHref: '/shop', instagramHref: 'https://www.instagram.com/israayaindiaofficial/', video: 'https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRV8.mp4' },
   { id: 9, product: 'Occasion Wear', productHref: '/shop', instagramHref: 'https://www.instagram.com/israayaindiaofficial/', video: 'https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRV9.mp4' },
   { id: 10, product: 'Everyday Elegance', productHref: '/shop', instagramHref: 'https://www.instagram.com/israayaindiaofficial/', video: 'https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRV10.mp4' },
+  { id: 11, product: 'The Festive Edit', productHref: '/shop', instagramHref: 'https://www.instagram.com/israayaindiaofficial/', video: 'https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRV15.mp4' },
+  { id: 12, product: 'Statement Jewellery', productHref: '/shop', instagramHref: 'https://www.instagram.com/israayaindiaofficial/', video: 'https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRV16.mp4' },
+  { id: 13, product: 'The Signature Look', productHref: '/shop', instagramHref: 'https://www.instagram.com/israayaindiaofficial/', video: 'https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRV17.mp4' },
 ]
 
 
