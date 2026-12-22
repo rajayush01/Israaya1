@@ -58,6 +58,8 @@ export const CLOSER_LOOK = [
   "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ASI7.JPG",
   "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ASI8.JPG",
   "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ASI9.webp",
+   "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRAI1.jpg",
+  "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRA3.jpg"
 ];
 
 export const PROMISES = [
