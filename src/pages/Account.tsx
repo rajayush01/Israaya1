@@ -5,7 +5,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { ApiError, api, fullNameOf, refreshProfile, signOut, updateProfile, useAuth } from '@/lib/auth'
 import { formatINR } from '@/lib/store'
 
-type OrderItem = { title: string; size: string; quantity: number; colorName?: string; coverImage?: string; totalPrice: number }
+type OrderItem = { title: string; size: string; quantity: number; colorName?: string; coverImage?: string; totalPrice: number; variant?: string | { _id?: string } }
 type Order = {
   _id: string
   orderNumber: string
@@ -13,9 +13,10 @@ type Order = {
   orderStatus: string
   paymentMethod: string
   paymentStatus: string
+  returnStatus?: string
   totalAmount: number
   items: OrderItem[]
-  progress?: { order?: { steps?: { status: string; state: string }[] } }
+  progress?: { order?: { steps?: { status: string; state: string }[] }; return?: { status?: string; requestType?: string; reason?: string; adminRemark?: string } }
 }
 
 const STATUS_STYLE: Record<string, string> = {
@@ -36,6 +37,12 @@ export default function Account() {
   const [phone, setPhone] = useState('')
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [requestingOrder, setRequestingOrder] = useState<Order | null>(null)
+  const [requestType, setRequestType] = useState<'Cancellation' | 'Return'>('Cancellation')
+  const [requestReason, setRequestReason] = useState('')
+  const [requestSubmitting, setRequestSubmitting] = useState(false)
+  const [requestError, setRequestError] = useState<string | null>(null)
+  const [requestNotice, setRequestNotice] = useState<string | null>(null)
 
   useEffect(() => {
     if (!token) return
@@ -68,6 +75,33 @@ export default function Account() {
       setSaveError(error instanceof ApiError ? error.message : 'Could not save your details.')
     } finally {
       setSaving(false)
+    }
+  }
+
+  const submitOrderRequest = async () => {
+    if (!requestingOrder || !requestReason.trim()) return
+    setRequestSubmitting(true)
+    setRequestError(null)
+    try {
+      await api('/returns/mine', { method: 'POST', auth: true, body: {
+        orderId: requestingOrder._id,
+        requestType,
+        reason: requestReason.trim(),
+        items: requestType === 'Return' ? requestingOrder.items.map((item) => ({
+          variantId: typeof item.variant === 'string' ? item.variant : item.variant?._id,
+          size: item.size,
+          quantity: item.quantity,
+        })) : [],
+      } })
+      const refreshed = await api<{ data: Order[] }>('/customer-orders', { auth: true })
+      setOrders(refreshed.data)
+      setRequestNotice('Your ' + requestType.toLowerCase() + ' request was sent to Israaya for review.')
+      setRequestingOrder(null)
+      setRequestReason('')
+    } catch (error) {
+      setRequestError(error instanceof ApiError ? error.message : 'Could not submit your request.')
+    } finally {
+      setRequestSubmitting(false)
     }
   }
 
@@ -145,6 +179,7 @@ export default function Account() {
 
         <section>
           <h2 className="text-xs tracking-label uppercase mb-6 pb-3 border-b border-charcoal/10">Order history</h2>
+          {requestNotice && <p role="status" className="mb-5 text-sm text-emerald-800">{requestNotice}</p>}
 
           {ordersError && <p role="alert" className="text-sm text-burgundy">{ordersError}</p>}
           {!ordersError && orders === null && <DataLoader label="Loading your orders" className="min-h-[20vh]" />}
@@ -163,6 +198,9 @@ export default function Account() {
           <ul className="space-y-6">
             {orders?.map((order) => {
               const steps = order.progress?.order?.steps ?? []
+              const currentOrderStatus = String(order.orderStatus ?? '').trim().toLowerCase()
+              const currentRequestStatus = String(order.returnStatus ?? order.progress?.return?.status ?? 'None').trim().toLowerCase()
+              const canSubmitOrderRequest = ['none', 'rejected'].includes(currentRequestStatus)
               return (
                 <li key={order._id} className="border border-charcoal/10 bg-softwhite p-5 md:p-6">
                   <div className="flex flex-wrap items-start justify-between gap-3">
@@ -179,6 +217,11 @@ export default function Account() {
                         {order.orderStatus}
                       </span>
                       <p className="mt-2 text-sm">{formatINR(order.totalAmount)}</p>
+                      {canSubmitOrderRequest && (['confirmed', 'packed', 'delivered'].includes(currentOrderStatus)) && (
+                        <button type="button" onClick={() => { const isCancellation = ['confirmed', 'packed'].includes(currentOrderStatus); setRequestType(isCancellation ? 'Cancellation' : 'Return'); setRequestingOrder(order); setRequestReason(''); setRequestError(null) }} className="mt-4 border border-burgundy/40 bg-burgundy px-5 py-3 text-[10px] tracking-label uppercase text-softwhite hover:bg-charcoal transition-colors">
+                          {['confirmed', 'packed'].includes(currentOrderStatus) ? 'Cancel order' : 'Request return'}
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -199,7 +242,12 @@ export default function Account() {
                     ))}
                   </ul>
 
-                  {steps.length > 0 && !['Cancelled', 'Returned'].includes(order.orderStatus) && (
+                  {currentRequestStatus !== 'none' && (
+                    <p className="mt-4 text-xs tracking-label uppercase text-brown/70">
+                      {order.progress?.return?.requestType ?? (order.orderStatus === 'Cancelled' ? 'Cancellation' : 'Return')} request: {order.returnStatus ?? order.progress?.return?.status}
+                    </p>
+                  )}
+{steps.length > 0 && !['Cancelled', 'Returned'].includes(order.orderStatus) && (
                     <ol className="mt-5 flex gap-1" aria-label="Order progress">
                       {steps.map((s) => (
                         <li key={s.status} className="flex-1" title={s.status}>
@@ -216,7 +264,27 @@ export default function Account() {
             })}
           </ul>
         </section>
+      {requestingOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/70 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !requestSubmitting) setRequestingOrder(null) }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="order-request-title" className="w-full max-w-lg border border-charcoal/10 bg-softwhite p-6 md:p-8">
+            <p className="text-[10px] tracking-label uppercase text-brown/60">Order {requestingOrder.orderNumber}</p>
+            <h2 id="order-request-title" className="mt-2 font-display text-2xl">Request {requestType === 'Cancellation' ? 'cancellation' : 'return'}</h2>
+            <p className="mt-3 text-sm text-brown/70">Tell us why you would like to {requestType === 'Cancellation' ? 'cancel this order' : 'return this order'}. Our team will review your request.</p>
+            <label className="mt-6 block">
+              <span className="mb-2 block text-[10px] tracking-label uppercase text-brown/60">Reason</span>
+              <textarea value={requestReason} onChange={(event) => setRequestReason(event.target.value)} rows={4} maxLength={1000} required className="w-full resize-y border border-charcoal/20 bg-white px-4 py-3 text-sm outline-none focus:border-charcoal" placeholder="Enter your reason" />
+            </label>
+            {requestError && <p role="alert" className="mt-3 text-sm text-burgundy">{requestError}</p>}
+            <div className="mt-6 flex flex-wrap justify-end gap-3">
+              <button type="button" disabled={requestSubmitting} onClick={() => setRequestingOrder(null)} className="px-5 py-3 text-[10px] tracking-label uppercase text-brown/70 disabled:opacity-50">Keep order</button>
+              <button type="button" disabled={requestSubmitting || !requestReason.trim()} onClick={() => void submitOrderRequest()} className="bg-charcoal px-6 py-3 text-[10px] tracking-label uppercase text-softwhite hover:bg-burgundy disabled:opacity-50">{requestSubmitting ? 'Submitting…' : 'Submit request'}</button>
+            </div>
+          </section>
+        </div>
+      )}
       </div>
     </div>
   )
 }
+
+

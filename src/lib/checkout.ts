@@ -69,6 +69,7 @@ export function validate(form: CheckoutForm): CheckoutErrors {
 export type OrderPayload = {
   shippingAddress: {
     name: string
+    email: string
     phone: string
     addressLine1: string
     addressLine2: string
@@ -85,6 +86,7 @@ export function buildPayload(form: CheckoutForm, items: CartItem[]): OrderPayloa
   return {
     shippingAddress: {
       name: form.fullName.trim(),
+      email: form.email.trim(),
       phone: form.phone.trim(),
       addressLine1: form.address1.trim(),
       addressLine2: form.address2.trim(),
@@ -126,20 +128,83 @@ async function resolveIds(item: OrderPayload['items'][number]) {
   throw new OrderError(`“${item.name}” is not available for online ordering right now. Please remove it from your bag or order on WhatsApp.`)
 }
 
+
+type PaymentDetails = { provider: 'razorpay'; keyId: string; razorpayOrderId: string; amount: number; currency: string }
+type CheckoutResponse = { data?: { _id: string; orderNumber?: string; totalAmount?: number }; payment?: PaymentDetails }
+
+declare global { interface Window { Razorpay?: new (options: any) => any } }
+
+function loadRazorpay(): Promise<void> {
+  if (window.Razorpay) return Promise.resolve()
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script')
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js'
+    script.onload = () => resolve()
+    script.onerror = () => reject(new OrderError('Secure payment could not be loaded. Please try again.'))
+    document.body.appendChild(script)
+  })
+}
+
+
 export async function submitOrder(payload: OrderPayload): Promise<{ orderNumber: string; total?: number }> {
+  let orderId: string | undefined
   try {
     const items = await Promise.all(
       payload.items.map(async (item) => ({ ...(await resolveIds(item)), size: item.size, quantity: item.quantity })),
     )
-    const body = await api<{ data?: { orderNumber?: string; totalAmount?: number } }>('/orders/checkout', {
-      method: 'POST',
-      auth: true,
-      body: { items, shippingAddress: payload.shippingAddress, paymentMethod: 'COD', notes: payload.notes },
+    const body = await api<CheckoutResponse>('/orders/checkout', {
+      method: 'POST', auth: true, timeoutMs: 30000,
+      body: { items, shippingAddress: payload.shippingAddress, paymentMethod: 'RAZORPAY', notes: payload.notes },
     })
-    const orderNumber = String(body?.data?.orderNumber || '')
-    if (!orderNumber) throw new OrderError('The order was sent but no order number came back.')
-    return { orderNumber, total: body.data?.totalAmount }
+    const order = body.data
+    const payment = body.payment
+    if (!order?._id || !order.orderNumber || !payment?.keyId || !payment.razorpayOrderId) {
+      throw new OrderError('The payment order could not be prepared. Please try again.')
+    }
+    orderId = order._id
+    await loadRazorpay()
+    if (!window.Razorpay) throw new OrderError('Secure payment could not be loaded. Please try again.')
+
+    await new Promise<void>((resolve, reject) => {
+      let settled = false
+      const finish = (error?: Error) => {
+        if (settled) return
+        settled = true
+        error ? reject(error) : resolve()
+      }
+      const checkout = new window.Razorpay!({
+        key: payment.keyId,
+        amount: payment.amount,
+        currency: payment.currency,
+        order_id: payment.razorpayOrderId,
+        name: 'Israaya',
+        description: 'Order ' + order.orderNumber,
+        prefill: { name: payload.shippingAddress.name, email: payload.shippingAddress.email, contact: payload.shippingAddress.phone },
+        theme: { color: '#6b1d2c' },
+        handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+          try {
+            await api('/orders/checkout/verify', { method: 'POST', auth: true, body: response })
+            finish()
+          } catch (error) {
+            finish(error instanceof ApiError ? new OrderError(error.message) : new OrderError('Payment was received but could not be confirmed. Contact us with order ' + order.orderNumber + '.'))
+          }
+        },
+        modal: { ondismiss: async () => {
+          try { await api('/orders/' + order._id + '/payment-failed', { method: 'POST', auth: true, body: {} }) } catch { /* the order remains visible for reconciliation */ }
+          finish(new OrderError('Payment was cancelled. Your bag is unchanged; you can try again.'))
+        } },
+      })
+      checkout.on('payment.failed', async () => {
+        try { await api('/orders/' + order._id + '/payment-failed', { method: 'POST', auth: true, body: {} }) } catch { /* the order remains visible for reconciliation */ }
+        finish(new OrderError('Payment did not go through. Please try again.'))
+      })
+      checkout.open()
+    })
+    return { orderNumber: order.orderNumber, total: order.totalAmount }
   } catch (error) {
+    if (orderId && error instanceof OrderError && /could not be loaded|could not be prepared/.test(error.message)) {
+      try { await api('/orders/' + orderId + '/payment-failed', { method: 'POST', auth: true, body: {} }) } catch { /* retain order for reconciliation */ }
+    }
     if (error instanceof OrderError) throw error
     if (error instanceof ApiError) {
       if (error.status === 401) throw new OrderError('Your session has expired. Please sign in again to place your order.')

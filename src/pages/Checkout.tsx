@@ -17,9 +17,6 @@ import {
   type CheckoutForm,
 } from '@/lib/checkout'
 
-const PAYMENT_NOTE =
-  'No payment is taken on this page. Once your order is placed, our team confirms the details with you and shares secure payment instructions.'
-
 const inputClass = (error?: string) =>
   `w-full bg-softwhite border px-4 py-3 text-sm outline-none transition-colors placeholder:text-brown/35 focus:border-charcoal ${
     error ? 'border-burgundy' : 'border-charcoal/20'
@@ -251,7 +248,7 @@ export default function Checkout() {
               <h2 id="pay-h" className="text-xs tracking-label uppercase mb-6 pb-3 border-b border-charcoal/10">
                 Payment
               </h2>
-              <p className="text-sm text-brown/70 leading-relaxed">{PAYMENT_NOTE}</p>
+              <p className="text-sm text-brown/70 leading-relaxed">Pay securely by card, UPI, net banking or other options through Razorpay. Your order is confirmed after payment succeeds.</p>
             </section>
 
             <div>
@@ -297,7 +294,7 @@ export default function Checkout() {
               className="w-full bg-burgundy text-softwhite py-5 text-xs tracking-label uppercase hover:bg-wine transition-colors duration-500 disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-2"
             >
               <Lock size={13} strokeWidth={1.5} />
-              {submitting ? 'Placing your order…' : `Place order · ${formatINR(subtotal)}`}
+              {submitting ? 'Opening secure payment…' : `Pay securely · ${formatINR(subtotal)}`}
             </button>
           </form>
 
@@ -346,7 +343,7 @@ export default function Checkout() {
               </div>
               <div className="flex justify-between text-brown/70">
                 <dt>Delivery</dt>
-                <dd>{india ? 'Included' : 'Confirmed after order'}</dd>
+                <dd>Free</dd>
               </div>
               <div className="flex justify-between font-display text-xl pt-3 border-t border-charcoal/10">
                 <dt>Total</dt>

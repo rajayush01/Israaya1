@@ -18,9 +18,7 @@ export default function CheckoutSuccess() {
         <h1 className="font-display text-2xl md:text-3xl mb-6">Thank you, {order.name.split(' ')[0]}</h1>
         <p className="text-brown/70 leading-relaxed mb-10">
           Your order <span className="text-charcoal">{order.orderNumber}</span> ({order.itemCount}{' '}
-          {order.itemCount === 1 ? 'piece' : 'pieces'}, {formatINR(order.total)}) is with our team. We will
-          write to {order.email} to confirm the details and share payment instructions. Every piece is made to
-          order, so delivery takes 15–20 days from confirmation.
+          {order.itemCount === 1 ? 'piece' : 'pieces'}, {formatINR(order.total)}) is with our team. A confirmation will be sent to {order.email}. Every piece is made to order, so delivery takes 15–20 days.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
