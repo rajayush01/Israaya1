@@ -1,4 +1,3 @@
-
 // import RevealText from '@/components/ui/RevealText'
 // import SectionLabel from '@/components/ui/SectionLabel'
 // import placeholderPerson from '@/assets/Placeholder-person.jpg'
@@ -586,19 +585,19 @@ export default function Testimonials() {
 
               {/* Corner ornaments */}
               <span className="testimonial-ornament ornament-tl top-2 left-2">
-                ✳
+                ✳︎
               </span>
 
               <span className="testimonial-ornament ornament-tr top-2 right-2">
-                ✳
+                ✳︎
               </span>
 
               <span className="testimonial-ornament ornament-bl bottom-2 left-2">
-                ✳
+                ✳︎
               </span>
 
               <span className="testimonial-ornament ornament-br bottom-2 right-2">
-                ✳
+                ✳︎
               </span>
 
               {/* Quote */}
@@ -636,7 +635,7 @@ export default function Testimonials() {
                 </div>
 
                 <span className="font-display text-lg text-brown/30 transition-transform duration-500 group-hover:translate-x-1">
-                  ↗
+                  ↗︎
                 </span>
               </div>
             </article>
@@ -657,19 +656,19 @@ export default function Testimonials() {
 
               {/* Corner ornaments */}
               <span className="testimonial-ornament ornament-tl top-2 left-2">
-                ✳
+                ✳︎
               </span>
 
               <span className="testimonial-ornament ornament-tr top-2 right-2">
-                ✳
+                ✳︎
               </span>
 
               <span className="testimonial-ornament ornament-bl bottom-2 left-2">
-                ✳
+                ✳︎
               </span>
 
               <span className="testimonial-ornament ornament-br bottom-2 right-2">
-                ✳
+                ✳︎
               </span>
 
               {/* Quote */}
@@ -707,7 +706,7 @@ export default function Testimonials() {
                 </div>
 
                 <span className="font-display text-lg text-brown/30">
-                  ↗
+                  ↗︎
                 </span>
               </div>
             </article>
@@ -724,4 +723,3 @@ export default function Testimonials() {
     </section>
   );
 }
-
