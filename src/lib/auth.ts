@@ -122,7 +122,7 @@ export async function refreshProfile() {
   return res.data
 }
 
-export async function updateProfile(input: { fullName?: string; phone?: string }) {
+export async function updateProfile(input: { fullName?: string; phone?: string; addresses?: Address[] }) {
   const res = await api<{ data: Customer }>('/customer-auth/profile', { method: 'PATCH', body: input, auth: true })
   useAuth.getState().setCustomer(res.data)
   return res.data

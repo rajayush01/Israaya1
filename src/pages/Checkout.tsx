@@ -67,11 +67,19 @@ export default function Checkout() {
   // Pre-fill contact details from the signed-in account (only into fields still empty).
   useEffect(() => {
     if (!customer) return
+    const savedAddress = customer.addresses?.find((address) => address.isDefault) ?? customer.addresses?.[0]
+    const addressLine2 = [savedAddress?.addressLine2, savedAddress?.landmark].filter(Boolean).join(', ')
     setForm((f) => ({
       ...f,
       email: customer.email,
-      phone: f.phone || customer.phone,
-      fullName: f.fullName || fullNameOf(customer),
+      phone: f.phone || savedAddress?.phone || customer.phone,
+      fullName: f.fullName || savedAddress?.name || fullNameOf(customer),
+      address1: f.address1 || savedAddress?.addressLine1 || '',
+      address2: f.address2 || addressLine2,
+      city: f.city || savedAddress?.city || '',
+      state: f.state || savedAddress?.state || '',
+      pin: f.pin || savedAddress?.pincode || '',
+      country: f.address1 ? f.country : (savedAddress?.country || f.country),
     }))
   }, [customer])
 

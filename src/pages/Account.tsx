@@ -2,8 +2,12 @@ import { useEffect, useState } from 'react'
 import DataLoader from '@/components/ui/DataLoader'
 import { sized } from '@/lib/img'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { ApiError, api, fullNameOf, refreshProfile, signOut, updateProfile, useAuth } from '@/lib/auth'
+import { ApiError, api, fullNameOf, refreshProfile, signOut, updateProfile, useAuth, type Address } from '@/lib/auth'
+import { INDIAN_STATES, isIndia } from '@/lib/checkout'
 import { formatINR } from '@/lib/store'
+
+type AddressDraft = Omit<Pick<Address, 'name' | 'phone' | 'addressLine1' | 'addressLine2' | 'city' | 'state' | 'country' | 'pincode'>, 'addressLine2' | 'country'> & { addressLine2: string; country: string }
+const emptyAddressDraft: AddressDraft = { name: '', phone: '', addressLine1: '', addressLine2: '', city: '', state: '', country: 'India', pincode: '' }
 
 type OrderItem = { title: string; size: string; quantity: number; colorName?: string; coverImage?: string; totalPrice: number; variant?: string | { _id?: string } }
 type Order = {
@@ -35,6 +39,7 @@ export default function Account() {
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
+  const [address, setAddress] = useState<AddressDraft>(emptyAddressDraft)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [requestingOrder, setRequestingOrder] = useState<Order | null>(null)
@@ -61,15 +66,33 @@ export default function Account() {
   const startEdit = () => {
     setName(fullNameOf(customer))
     setPhone(customer.phone)
+    const savedAddress = customer.addresses?.find((item) => item.isDefault) ?? customer.addresses?.[0]
+    setAddress(savedAddress ? { name: savedAddress.name, phone: savedAddress.phone, addressLine1: savedAddress.addressLine1, addressLine2: [savedAddress.addressLine2, savedAddress.landmark].filter(Boolean).join(', '), city: savedAddress.city, state: savedAddress.state, country: savedAddress.country || 'India', pincode: savedAddress.pincode } : { ...emptyAddressDraft, name: fullNameOf(customer), phone: customer.phone })
     setSaveError(null)
     setEditing(true)
   }
 
   const save = async () => {
+    const addressStarted = [address.addressLine1, address.city, address.state, address.pincode].some((value) => value.trim())
+    if (addressStarted && [address.name, address.phone, address.addressLine1, address.city, address.state, address.country, address.pincode].some((value) => !value.trim())) {
+      setSaveError('Complete the required delivery address fields before saving.')
+      return
+    }
     setSaving(true)
     setSaveError(null)
     try {
-      await updateProfile({ fullName: name, phone })
+      const profileUpdate: { fullName: string; phone: string; addresses?: Address[] } = { fullName: name, phone }
+      if (addressStarted) {
+        const existingAddresses = customer.addresses ?? []
+        const defaultIndex = existingAddresses.findIndex((item) => item.isDefault)
+        const primaryIndex = defaultIndex >= 0 ? defaultIndex : (existingAddresses.length ? 0 : -1)
+        const primary = primaryIndex >= 0 ? existingAddresses[primaryIndex] : undefined
+        profileUpdate.addresses = [
+          { ...(primary?._id ? { _id: primary._id } : {}), ...address, landmark: '', isDefault: true },
+          ...existingAddresses.filter((_, index) => index !== primaryIndex).map((item) => ({ ...item, isDefault: false })),
+        ]
+      }
+      await updateProfile(profileUpdate)
       setEditing(false)
     } catch (error) {
       setSaveError(error instanceof ApiError ? error.message : 'Could not save your details.')
@@ -145,6 +168,19 @@ export default function Account() {
                 <span className="block text-[10px] tracking-label uppercase text-brown/60 mb-2">Phone</span>
                 <input value={phone} onChange={(e) => setPhone(e.target.value)} className={input} />
               </label>
+              <div className="sm:col-span-2 mt-4 border-t border-charcoal/10 pt-6">
+                <h3 className="mb-5 text-xs tracking-label uppercase">Delivery address</h3>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <label className="block sm:col-span-2"><span className="mb-2 block text-[10px] tracking-label uppercase text-brown/60">Full name</span><input value={address.name} onChange={(e) => setAddress((current) => ({ ...current, name: e.target.value }))} autoComplete="name" className={input} /></label>
+                  <label className="block"><span className="mb-2 block text-[10px] tracking-label uppercase text-brown/60">Phone</span><input value={address.phone} onChange={(e) => setAddress((current) => ({ ...current, phone: e.target.value }))} autoComplete="tel" className={input} /></label>
+                  <label className="block"><span className="mb-2 block text-[10px] tracking-label uppercase text-brown/60">Country</span><input value={address.country} onChange={(e) => setAddress((current) => ({ ...current, country: e.target.value, state: '' }))} autoComplete="country-name" className={input} /></label>
+                  <label className="block sm:col-span-2"><span className="mb-2 block text-[10px] tracking-label uppercase text-brown/60">Address</span><input value={address.addressLine1} onChange={(e) => setAddress((current) => ({ ...current, addressLine1: e.target.value }))} autoComplete="address-line1" className={input} /></label>
+                  <label className="block sm:col-span-2"><span className="mb-2 block text-[10px] tracking-label uppercase text-brown/60">Apartment, landmark (optional)</span><input value={address.addressLine2} onChange={(e) => setAddress((current) => ({ ...current, addressLine2: e.target.value }))} autoComplete="address-line2" className={input} /></label>
+                  <label className="block"><span className="mb-2 block text-[10px] tracking-label uppercase text-brown/60">City</span><input value={address.city} onChange={(e) => setAddress((current) => ({ ...current, city: e.target.value }))} autoComplete="address-level2" className={input} /></label>
+                  <label className="block"><span className="mb-2 block text-[10px] tracking-label uppercase text-brown/60">State</span>{isIndia(address.country) ? <select value={address.state} onChange={(e) => setAddress((current) => ({ ...current, state: e.target.value }))} autoComplete="address-level1" className={input}><option value="">Select state</option>{address.state && !INDIAN_STATES.includes(address.state) && <option value={address.state}>{address.state}</option>}{INDIAN_STATES.map((state) => <option key={state} value={state}>{state}</option>)}</select> : <input value={address.state} onChange={(e) => setAddress((current) => ({ ...current, state: e.target.value }))} autoComplete="address-level1" className={input} />}</label>
+                  <label className="block"><span className="mb-2 block text-[10px] tracking-label uppercase text-brown/60">PIN code</span><input value={address.pincode} onChange={(e) => setAddress((current) => ({ ...current, pincode: e.target.value }))} autoComplete="postal-code" inputMode={isIndia(address.country) ? 'numeric' : 'text'} className={input} /></label>
+                </div>
+              </div>
               {saveError && <p role="alert" className="sm:col-span-2 text-sm text-burgundy">{saveError}</p>}
               <div className="sm:col-span-2 flex gap-3">
                 <button
@@ -173,6 +209,10 @@ export default function Account() {
                 <dt className="text-[10px] tracking-label uppercase text-brown/50 mb-1">Phone</dt>
                 <dd>{customer.phone}</dd>
               </div>
+              {(() => {
+                const savedAddress = customer.addresses?.find((item) => item.isDefault) ?? customer.addresses?.[0]
+                return savedAddress ? <div className="sm:col-span-3"><dt className="text-[10px] tracking-label uppercase text-brown/50 mb-1">Delivery address</dt><dd>{savedAddress.name}<br />{[savedAddress.addressLine1, savedAddress.addressLine2, savedAddress.landmark, savedAddress.city, savedAddress.state, savedAddress.pincode, savedAddress.country].filter(Boolean).join(', ')}</dd></div> : null
+              })()}
             </dl>
           )}
         </section>
@@ -286,5 +326,6 @@ export default function Account() {
     </div>
   )
 }
+
 
 
