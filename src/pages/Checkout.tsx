@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { Lock } from 'lucide-react'
 import RevealText from '@/components/ui/RevealText'
-import { fullNameOf, useAuth } from '@/lib/auth'
+import { fullNameOf, refreshProfile, useAuth } from '@/lib/auth'
 import { formatINR, selectItemCount, selectSubtotal, useStore } from '@/lib/store'
 import {
   EMPTY_FORM,
@@ -63,6 +63,11 @@ export default function Checkout() {
   const [submitting, setSubmitting] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
+
+  // A saved sign-in can be expired. Check it with the server: a 401 logs out, which redirects to login below.
+  useEffect(() => {
+    if (token) refreshProfile().catch(() => undefined)
+  }, [token])
 
   // Pre-fill contact details from the signed-in account (only into fields still empty).
   useEffect(() => {
