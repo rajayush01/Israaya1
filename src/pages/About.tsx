@@ -587,7 +587,7 @@ const ABOUT_CHAPTER_IMAGES = [
   "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/founder.jpg",
   "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRAbout1.webp",
   "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/Israaya3.jpg",
-  "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/Israaya1.webp",
+  "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRAU1.webp",
   "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/Israaya1.webp",
   "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/products/6b047ad80da3c81af8c16088/variant-xhb/2a241f1a-fed5-4a0a-b6a0-6d1a82b1c18b.webp",
   "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/products/6b047c070da3c81af8c160d7/variant-oh2/1071dd57-b978-490b-ab69-407c8e2245ce.webp",
