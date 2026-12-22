@@ -166,7 +166,7 @@ export default function Product() {
               return swatch ? (
                 <div className="flex items-center gap-2 mb-5" role="group" aria-label="Colour">
                   <span
-                    className="w-8 h-8 rounded-full border-2 border-charcoal p-1 inline-block"
+                    className="w-8 h-8 rounded-full border-2 p-1 inline-block"
                     title={product.color}
                     aria-label={product.color}
                   >
