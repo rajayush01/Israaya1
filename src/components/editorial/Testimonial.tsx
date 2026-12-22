@@ -413,7 +413,7 @@ const testimonials = [
       "Received my outfit. It is so pretty. Especially the quality of hand embroidery is soo good and so intricate. I loved it.",
     name: "Priyanka Singhal",
     occasion: "Handcrafted Elegance",
-    image: "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRAI2.jpg",
+    image: "https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRT1.JPG",
   },
 ];
 
