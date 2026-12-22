@@ -5,6 +5,7 @@ import { ChevronDown, Heart } from 'lucide-react'
 import type { Product as CatalogProduct } from '@/data/products'
 import { useCatalog } from '@/lib/catalog'
 import DataLoader from '@/components/ui/DataLoader'
+import { swatchFromName } from '@/lib/swatch'
 import { useStore } from '@/lib/store'
 import RevealText from '@/components/ui/RevealText'
 import ProductCard from '@/components/products/ProductCard'
@@ -50,30 +51,6 @@ function shortLine(p: { tagline?: string; description: string }) {
   return `${cut}…`
 }
 
-/** Best-effort swatch for products that only carry a colour NAME (no variant colour code). */
-const COLOR_WORDS: [string, string][] = [
-  ['pista', '#B9D3A0'], ['mint', '#BFE0CC'], ['sage', '#A3B18A'], ['olive', '#808a4f'], ['emerald', '#0F6B4F'], ['green', '#4F8F5B'],
-  ['ivory', '#F3ECDD'], ['cream', '#EFE6D2'], ['off white', '#F1EBDD'], ['white', '#FAF8F3'], ['beige', '#D9C7A7'], ['champagne', '#D8C29B'],
-  ['gold', '#C6A15B'], ['silver', '#BDBDBD'], ['grey', '#9A9A9A'], ['gray', '#9A9A9A'], ['black', '#1D1A18'],
-  ['peach', '#F4B8A0'], ['coral', '#EE7F6D'], ['orange', '#E58B3A'], ['mustard', '#D9A62E'], ['yellow', '#E8C547'], ['marigold', '#EFA927'],
-  ['rust', '#B5532F'], ['terracotta', '#C2674A'], ['brown', '#7A5236'], ['tan', '#B58B5E'],
-  ['blush', '#F0C9C9'], ['rose', '#D9808F'], ['pink', '#E89BB0'], ['fuchsia', '#C2185B'], ['magenta', '#B5176E'],
-  ['red', '#B3262E'], ['maroon', '#6E1423'], ['wine', '#6B1D2F'], ['burgundy', '#6E1423'],
-  ['lavender', '#BFA9D9'], ['lilac', '#C8B2DB'], ['purple', '#6C4A8F'], ['plum', '#6A3A5E'],
-  ['teal', '#2C7A7B'], ['turquoise', '#3FB8AF'], ['sky', '#8EC3E6'], ['powder blue', '#B7D3E8'], ['blue', '#3A64A8'], ['navy', '#1F2A4A'],
-]
-
-function swatchFromName(name: string): string | null {
-  const n = name.toLowerCase()
-  const hits = COLOR_WORDS.filter(([w]) => n.includes(w)).map(([, hex]) => hex)
-  if (!hits.length) return null
-  if (n.includes('ombre') || n.includes('ombré') || n.includes('dual') || hits.length > 1) {
-    const [a, b] = hits.length > 1 ? [hits[0], hits[1]] : [hits[0], '#FFFFFF']
-    return `linear-gradient(135deg, ${a}, ${b})`
-  }
-  return hits[0]
-}
-
 export default function Product() {
   const { id } = useParams()
   const { products, loading } = useCatalog()
@@ -110,7 +87,9 @@ export default function Product() {
   if (!product && loading) return <div className="pt-40"><DataLoader label="Loading piece" /></div>
   if (!product) return <Navigate to="/shop" replace />
 
-  const related = products.filter((p) => p.id !== product.id && p.category === product.category).slice(0, 3)
+  const related = products.filter((p) => p.id !== product.id)
+    .sort((a, b) => Number(b.category === product.category) - Number(a.category === product.category))
+    .slice(0, 4)
   const sizes: string[] = selectedVariant ? selectedVariant.sizes : product.sizes ?? []
   const isWishlisted = wishlist.includes(product.id)
   const unavailable = Boolean(selectedVariant) && sizes.length === 0
@@ -175,7 +154,7 @@ export default function Product() {
                     title={variant.colorName}
                     className={`w-8 h-8 rounded-full border-2 transition-colors duration-300 disabled:cursor-default ${isActive ? 'border-charcoal p-1' : 'border-transparent hover:border-charcoal/30 p-1'}`}
                   >
-                    <span className="block w-full h-full rounded-full border border-charcoal/15" style={{ backgroundColor: variant.colorCode }} />
+                    <span className="block w-full h-full rounded-full border border-charcoal/15" style={{ background: swatchFromName(variant.colorName) ?? variant.colorCode }} />
                   </button>
                 )
               })}
@@ -310,7 +289,7 @@ export default function Product() {
       {/* Related */}
       <div className="max-w-[1600px] mx-auto px-6 md:px-10 py-24 border-t border-charcoal/10 mt-10">
         <p className="text-[10px] tracking-label uppercase text-brown/50 mb-8">You May Also Like</p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-14">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-3 md:gap-x-6 gap-y-10">
           {related.map((p) => (
             <div key={p.id}>
               <ProductCard product={p} />

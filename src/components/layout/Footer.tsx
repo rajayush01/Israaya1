@@ -14,7 +14,7 @@
 //           <img loading="eager" decoding="async" src={logo} alt="Israaya Logo" className="w-full h-full object-contain" />
 //         </RevealText> */}
 
-//         <div className="grid grid-cols-2 md:grid-cols-5 gap-10 md:gap-6 pb-16 border-b border-softwhite/10">
+//         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10 md:gap-6 pb-16 border-b border-softwhite/10">
 //           <FooterCol title="Shop" items={['Nikhaar Collection', 'All Products']} />
 //           <FooterCol title="Customer Care" items={['Contact Us', 'FAQs', 'Shipping & Delivery', 'Returns & Exchanges', 'Cancellation Policy', 'Size Guide', 'Care Guide', 'Bespoke Enquiries']} />
 //           <FooterCol title="Legal" items={['Privacy Policy', 'Terms & Conditions', 'Shipping Policy', 'Return & Exchange Policy', 'Cancellation Policy', 'Disclaimer']} />
@@ -107,7 +107,7 @@
 
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useAnimation } from 'framer-motion'
+import { motion } from 'framer-motion'
 import InstagramIcon from '@/components/ui/InstagramIcon'
 
 const letters = ['I', 'S', 'R', 'A', 'A', 'Y', 'A']
@@ -124,7 +124,7 @@ export default function Footer() {
             FOOTER COLUMNS
         ====================================================== */}
 
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-10 md:gap-6 pb-16 border-b border-softwhite/10">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10 md:gap-6 pb-16 border-b border-softwhite/10">
 
           <FooterCol
             title="Shop"
@@ -275,7 +275,10 @@ export default function Footer() {
       ====================================================== */}
 
       <div className="mt-24 md:mt-32 w-full overflow-hidden">
-        <div
+        <motion.div
+          initial="hidden"
+          whileInView="shown"
+          viewport={{ amount: 0.2 }}
           className="
             flex
             justify-center
@@ -293,7 +296,7 @@ export default function Footer() {
               index={index}
             />
           ))}
-        </div>
+        </motion.div>
       </div>
     </footer>
   )
@@ -303,135 +306,19 @@ export default function Footer() {
    ANIMATED LETTER
    ============================================================ */
 
-function AnimatedLetter({
-  letter,
-  index,
-}: {
-  letter: string
-  index: number
-}) {
-  const controls = useAnimation()
-
-  /*
-    Distance from the center.
-
-    I  S  R  A  A  Y  A
-    3  2  1  0  1  2  3
-
-    So:
-
-    A + A       → first
-    R + Y       → second
-    S + A       → third
-    I           → last
-  */
-
-  const distanceFromCenter = Math.abs(index - 3)
-
+function AnimatedLetter({ letter, index }: { letter: string; index: number }) {
+  // The parent is what gets observed: a letter pushed outside its clipped box never counts as visible.
   return (
     <motion.span
-      initial={{
-        opacity: 0,
-        y: 80,
-        scale: 0.92,
+      variants={{
+        hidden: { opacity: 0, y: '60%' },
+        shown: { opacity: 1, y: 0, transition: { duration: 0.7, delay: Math.abs(index - 3) * 0.16, ease: [0.22, 1, 0.36, 1] } },
       }}
-      animate={controls}
-      onViewportEnter={() => {
-        controls.start({
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          transition: {
-            duration: 0.7,
-            delay: distanceFromCenter * 0.16,
-            ease: [0.22, 1, 0.36, 1],
-          },
-        })
-      }}
-      onViewportLeave={() => {
-        controls.set({
-          opacity: 0,
-          y: 80,
-          scale: 0.92,
-        })
-      }}
-      viewport={{
-        amount: 0.25,
-      }}
-      className="
-        font-display
-        font-normal
-        text-champagne
-        leading-[0.72]
-
-        text-[20vw]
-        sm:text-[19vw]
-        md:text-[18vw]
-        lg:text-[17vw]
-
-        shrink-0
-      "
+      className="font-display font-normal text-champagne leading-[0.8] text-[20vw] sm:text-[19vw] md:text-[18vw] lg:text-[17vw] shrink-0"
     >
       {letter}
     </motion.span>
   )
 }
 
-/* ============================================================
-   FOOTER COLUMN
-   ============================================================ */
 
-function FooterCol({
-  title,
-  items,
-  custom,
-}: {
-  title: string
-  items: { label: string; to: string }[]
-  custom?: React.ReactNode
-}) {
-  return (
-    <div>
-      <p className="text-xs tracking-label uppercase text-softwhite/50 mb-4">
-        {title}
-      </p>
-
-      <ul className="space-y-2.5">
-        {items.map((item) => (
-          <li key={item.label}>
-            {item.to.startsWith('http') ? (
-              <a
-                href={item.to}
-                target="_blank"
-                rel="noreferrer"
-                className="text-sm text-softwhite/70 hover:text-softwhite transition-colors underline-reveal"
-              >
-                {item.label}
-              </a>
-            ) : item.to.startsWith('#') ? (
-              <a
-                href={item.to}
-                className="text-sm text-softwhite/70 hover:text-softwhite transition-colors underline-reveal"
-              >
-                {item.label}
-              </a>
-            ) : (
-              <Link
-                to={item.to}
-                className="text-sm text-softwhite/70 hover:text-softwhite transition-colors underline-reveal"
-              >
-                {item.label}
-              </Link>
-            )}
-          </li>
-        ))}
-
-        {custom && (
-          <li>
-            {custom}
-          </li>
-        )}
-      </ul>
-    </div>
-  )
-}

@@ -161,7 +161,7 @@
 //         <RevealText
 //           delay={0.1}
 //           as="h2"
-//           className="font-display text-[6.5vw] md:text-[1.9vw] leading-[1.1] mt-4 max-w-4xl"
+//           className="font-display text-[6.5vw] md:text-[clamp(1.5rem,1.9vw,2rem)] leading-[1.1] mt-4 max-w-4xl"
 //         >
 //           Worn with love.
 //           <br />
@@ -554,7 +554,7 @@ export default function Testimonials() {
         <RevealText
           delay={0.1}
           as="h2"
-          className="font-display text-[6.5vw] md:text-[1.9vw] leading-[1.1] mt-4 max-w-4xl"
+          className="font-display text-[6.5vw] md:text-[clamp(1.5rem,1.9vw,2rem)] leading-[1.1] mt-4 max-w-4xl"
         >
           Worn with love.
           <br />

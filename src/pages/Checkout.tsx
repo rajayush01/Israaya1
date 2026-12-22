@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { Lock } from 'lucide-react'
 import RevealText from '@/components/ui/RevealText'
 import { fullNameOf, useAuth } from '@/lib/auth'
@@ -151,31 +151,7 @@ export default function Checkout() {
     )
   }
 
-  if (!token) {
-    return (
-      <div className="pt-40 md:pt-48 pb-24 px-6 text-center">
-        <p className="text-[10px] tracking-label uppercase text-brown/60 mb-3">Almost there</p>
-        <h1 className="font-display text-2xl md:text-3xl mb-4">Sign in to place your order</h1>
-        <p className="text-brown/60 mb-10 max-w-md mx-auto leading-relaxed">
-          Your bag is saved. Sign in or create an account so we can track your order and keep you updated.
-        </p>
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Link
-            to="/login?redirect=/checkout"
-            className="bg-charcoal text-softwhite px-10 py-4 text-xs tracking-label uppercase hover:bg-burgundy transition-colors duration-500"
-          >
-            Sign in
-          </Link>
-          <Link
-            to="/login?mode=signup&redirect=/checkout"
-            className="border border-charcoal/25 px-10 py-4 text-xs tracking-label uppercase hover:border-charcoal transition-colors duration-500"
-          >
-            Create account
-          </Link>
-        </div>
-      </div>
-    )
-  }
+  if (!token) return <Navigate to="/login?redirect=/checkout" replace />
 
   return (
     <div className="pt-32 md:pt-40 pb-24">

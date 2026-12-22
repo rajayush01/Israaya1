@@ -3,6 +3,7 @@ import { sized } from '@/lib/img'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, m } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react'
+import ZoomImage from './ZoomImage'
 import useScrollLock from '@/hooks/useScrollLock'
 import productVideo from '@/assets/video/Hansa.mp4'
 
@@ -207,14 +208,7 @@ export default function ProductGallery({
               aria-modal="true"
               aria-label={`${name} full image`}
             >
-              <img
-                key={active}
-                src={sized(images[active], 2000)}
-                alt={`${name} ${active + 1}`}
-                decoding="async"
-                onClick={(e) => e.stopPropagation()}
-                className="max-h-[92svh] max-w-[94vw] object-contain select-none"
-              />
+              <ZoomImage key={active} src={sized(images[active], 2400)} alt={`${name} ${active + 1}`} />
 
               <button
                 onClick={(e) => { e.stopPropagation(); setZoomed(false) }}

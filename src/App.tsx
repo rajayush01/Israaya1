@@ -136,7 +136,7 @@ import { CatalogProvider } from '@/lib/catalog'
 
 function PageTransition({
   children,
-  fallback = <div className="min-h-[70vh]" />,
+  fallback = <DataLoader className="min-h-[70vh]" />,
 }: {
   children: ReactNode
   fallback?: ReactNode

@@ -135,7 +135,7 @@ function ReelCard({
 
       <div className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-b from-black/10 via-transparent to-black/50" />
 
-      <div className="absolute inset-x-3 bottom-3 z-[3]">
+      <div className="absolute inset-x-2 bottom-2 z-[3] flex flex-wrap items-center justify-between gap-2 sm:inset-x-3 sm:bottom-3">
         <a
           href={reel.instagramHref}
           target="_blank"
@@ -148,10 +148,10 @@ function ReelCard({
 
         <Link
           to={reel.productHref}
-          className="absolute bottom-0 right-0 z-[3] flex items-center justify-center rounded-lg bg-black/30 p-2 transition-colors hover:bg-white/90"
+          className="flex grow items-center justify-between gap-2 whitespace-nowrap sm:grow-0 sm:ml-auto rounded-lg bg-black/30 p-2 transition-colors hover:bg-white/90"
         >
           <span className="min-w-0">
-            <span className="block text-[9px] font-semibold uppercase tracking-[0.22em] text-[#ffffff]">Shop the look</span>
+            <span className="block text-[9px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.22em] text-[#ffffff]">Shop the look</span>
           </span>
           <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#201e1d] text-white transition-transform duration-300 group-hover:rotate-12">
             <ArrowUpRight size={10} strokeWidth={1.7} />

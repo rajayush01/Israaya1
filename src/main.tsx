@@ -7,9 +7,11 @@ import '@fontsource/cormorant-garamond/latin-400-italic.css'
 import '@fontsource/dm-sans/latin-400.css'
 import './index.css'
 import { installImageFallback } from './lib/img'
+import { installMediaLoader } from './lib/mediaLoader'
 import App from './App.tsx'
 
 installImageFallback()
+installMediaLoader()
 
 // Open connections to the image hosts early so the first photos start downloading sooner.
 for (const href of ['https://wsrv.nl', 'https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev']) {

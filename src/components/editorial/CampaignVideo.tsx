@@ -46,7 +46,7 @@ export default function CampaignVideo() {
           <RevealText
             as="h2"
             delay={0.1}
-            className="font-display text-softwhite text-[6vw] md:text-[2.2vw] leading-none tracking-tight"
+            className="font-display text-softwhite text-[6vw] md:text-[clamp(1.5rem,2.2vw,2.25rem)] leading-none tracking-tight"
           >
             Fewer pieces, made properly
 

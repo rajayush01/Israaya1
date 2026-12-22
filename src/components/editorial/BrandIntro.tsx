@@ -34,7 +34,7 @@ export default function BrandIntro() {
         <RevealText
           as="h2"
           delay={0.1}
-          className="md:col-span-6 font-display text-[5.6vw] md:text-[1.7vw] leading-[1.25] text-charcoal"
+          className="md:col-span-6 font-display text-[5.6vw] md:text-[clamp(1.25rem,1.7vw,1.75rem)] leading-[1.25] text-charcoal"
         >
           The new language of Indian wear.
         </RevealText>
