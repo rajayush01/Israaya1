@@ -53,7 +53,7 @@ const CREAM = "#F6F1E9";
 /*   - when the text is finished the section ends and the next         */
 /*     chapter arrives                                                 */
 /*                                                                     */
-/* Below 768px the image curtain and zoom are switched off.            */
+/* Below 768px nothing is pinned, and curtain and zoom are off.        */
 /* ------------------------------------------------------------------ */
 const HERO_HOLD_VH = 60; // how long the hero stays before chapter 1 rises
 const CURTAIN_START = 55; // % of the image hidden when its chapter enters
@@ -205,7 +205,7 @@ function Chapter({
       className={`relative z-10 flex flex-col md:flex-row ${STAGE_SHADOW}`}
       style={{
         backgroundColor: CREAM,
-        marginTop: first ? `${HERO_HOLD_VH}svh` : 0,
+        marginTop: first && isDesktop ? `${HERO_HOLD_VH}svh` : 0,
       }}
     >
       {/* IMAGE: stays on screen for the whole chapter */}
@@ -265,11 +265,10 @@ function QuoteBand() {
   return (
     <section
       ref={ref}
-      className={`relative z-10 ${STAGE_SHADOW}`}
-      style={{ height: "200svh" }}
+      className={`relative z-10 md:h-[200svh] ${STAGE_SHADOW}`}
     >
       <div
-        className="sticky top-0 w-full overflow-hidden bg-charcoal"
+        className="relative w-full overflow-hidden bg-charcoal md:sticky md:top-0"
         style={{ height: "100svh" }}
       >
         <motion.img
@@ -281,7 +280,7 @@ function QuoteBand() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-black/30" />
         <div className="absolute inset-0 flex items-end px-6 pb-14 md:items-center md:px-16 md:pb-0 lg:px-24">
-          <Fade p={p} from={0.6} to={1.2}>
+          <Fade p={p} from={isDesktop ? 0.6 : 0.3} to={isDesktop ? 1.2 : 0.7}>
             <blockquote className="max-w-4xl font-display text-[5.2vw] italic leading-[1.2] text-white md:text-[2vw]">
               &ldquo;Indian artists and Indian ideas have shaped the world for
               centuries without ever being given full credit for it. Israaya
@@ -305,11 +304,10 @@ function ClosingCard() {
   return (
     <section
       ref={ref}
-      className={`relative z-10 ${STAGE_SHADOW}`}
-      style={{ height: "180svh" }}
+      className={`relative z-10 md:h-[180svh] ${STAGE_SHADOW}`}
     >
       <div
-        className="sticky top-0 w-full p-3 md:p-6"
+        className="relative w-full p-3 md:sticky md:top-0 md:p-6"
         style={{ height: "100svh", backgroundColor: CREAM }}
       >
         <div className="relative h-full w-full overflow-hidden">
@@ -322,14 +320,14 @@ function ClosingCard() {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
           <div className="absolute bottom-8 left-6 right-6 md:bottom-14 md:left-12">
-            <Fade p={p} from={0.6} to={1.2}>
+            <Fade p={p} from={isDesktop ? 0.6 : 0.3} to={isDesktop ? 1.2 : 0.7}>
               <h2 className="font-display text-[9vw] leading-[1.05] text-white md:text-[3.4vw]">
                 Made in India,
                 <br />
                 made for the world.
               </h2>
             </Fade>
-            <Fade p={p} from={0.8} to={1.4}>
+            <Fade p={p} from={isDesktop ? 0.8 : 0.5} to={isDesktop ? 1.4 : 0.9}>
               <p className="mt-5 max-w-md text-sm leading-relaxed text-white/85 md:text-base">
                 This is India&rsquo;s craft, made by India&rsquo;s hands, for
                 the world.
@@ -485,7 +483,7 @@ export default function About() {
     <main className="relative">
       {/* ============ HERO ============ */}
       <div
-        className="sticky top-0 z-0 w-full overflow-hidden"
+        className="relative z-0 w-full overflow-hidden md:sticky md:top-0"
         style={{ height: "100svh" }}
       >
         <motion.img
@@ -497,7 +495,7 @@ export default function About() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20" />
         <motion.div
           className="absolute inset-x-0 bottom-0 flex items-end justify-between px-6 pb-10 md:px-12 md:pb-14"
-          style={{ opacity: heroTextOpacity }}
+          style={{ opacity: isDesktop ? heroTextOpacity : 1 }}
         >
           <div>
             <p className="mb-3 text-[11px] uppercase tracking-[0.35em] text-white/80">
