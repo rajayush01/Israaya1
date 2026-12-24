@@ -30,7 +30,7 @@ export default function CollectionDetail() {
           loading="eager"
           decoding="async"
           fetchPriority="high"
-          src={collection.image}
+          src="https://pub-5910ba650a5b4f4ba76486d5a3630c49.r2.dev/Israaya-Media-Assets/ISRAYA.jpg"
           alt={collection.name}
           className="absolute inset-0 w-full h-full object-cover object-[center_50%] opacity-80"
         />
