@@ -21,7 +21,7 @@ export default function CatalogGrid({
   return (
     <div
       key={resetKey}
-      className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-14"
+      className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-14"
     >
       {products.map((p, i) => (
         <div key={p.id} className="rise-in" style={{ ['--d' as string]: `${Math.min(i, 8) * 55}ms` }}>

@@ -81,7 +81,7 @@ export default function StorySection() {
       </RevealText>
 
       {loading ? <DataLoader label="Loading pieces" /> : (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-x-6 gap-y-12">
+      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-x-6 gap-y-12">
         {cards.map((product, i) => (
           <RevealText key={product.id} delay={i * 0.08}>
             <ProductCard product={product} />
