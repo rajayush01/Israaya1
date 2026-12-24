@@ -210,7 +210,7 @@ function Chapter({
     >
       {/* IMAGE: stays on screen for the whole chapter */}
       <motion.div
-        className={`sticky top-0 z-20 h-[38svh] w-full self-start overflow-hidden md:h-svh md:w-1/2 ${
+        className={`relative z-20 h-[38svh] w-full self-start overflow-hidden md:sticky md:top-0 md:h-svh md:w-1/2 ${
           side === "right" ? "md:order-2" : ""
         }`}
         style={{ clipPath: isDesktop ? clipPath : "none" }}
