@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import DataLoader from '@/components/ui/DataLoader'
 import { sized } from '@/lib/img'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { ChevronDown } from 'lucide-react'
 import { ApiError, api, fullNameOf, refreshProfile, signOut, updateProfile, useAuth, type Address } from '@/lib/auth'
 import { INDIAN_STATES, isIndia } from '@/lib/checkout'
 import { formatINR } from '@/lib/store'
@@ -128,7 +129,9 @@ export default function Account() {
     }
   }
 
-  const input = 'w-full bg-softwhite border border-charcoal/20 px-4 py-3 text-sm outline-none focus:border-charcoal'
+  // text-base on phones stops iOS from zooming in when a field is focused.
+  const input = 'h-12 w-full rounded-none border border-charcoal/15 bg-white/60 px-4 text-base text-charcoal outline-none transition-[border-color,background-color,box-shadow] duration-300 hover:border-charcoal/35 focus:border-charcoal focus:bg-white focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)] md:text-sm'
+  const label = 'mb-2 block text-[10px] font-medium tracking-label uppercase text-brown/70'
 
   return (
     <div className="pt-32 md:pt-40 pb-24">
@@ -159,39 +162,75 @@ export default function Account() {
             )}
           </div>
           {editing ? (
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
               <label className="block">
-                <span className="block text-[10px] tracking-label uppercase text-brown/60 mb-2">Full name</span>
+                <span className={label}>Full name</span>
                 <input value={name} onChange={(e) => setName(e.target.value)} className={input} />
               </label>
               <label className="block">
-                <span className="block text-[10px] tracking-label uppercase text-brown/60 mb-2">Phone</span>
-                <input value={phone} onChange={(e) => setPhone(e.target.value)} className={input} />
+                <span className={label}>Phone</span>
+                <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className={input} />
               </label>
-              <div className="sm:col-span-2 mt-4 border-t border-charcoal/10 pt-6">
-                <h3 className="mb-5 text-xs tracking-label uppercase">Delivery address</h3>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <label className="block sm:col-span-2"><span className="mb-2 block text-[10px] tracking-label uppercase text-brown/60">Full name</span><input value={address.name} onChange={(e) => setAddress((current) => ({ ...current, name: e.target.value }))} autoComplete="name" className={input} /></label>
-                  <label className="block"><span className="mb-2 block text-[10px] tracking-label uppercase text-brown/60">Phone</span><input value={address.phone} onChange={(e) => setAddress((current) => ({ ...current, phone: e.target.value }))} autoComplete="tel" className={input} /></label>
-                  <label className="block"><span className="mb-2 block text-[10px] tracking-label uppercase text-brown/60">Country</span><input value={address.country} onChange={(e) => setAddress((current) => ({ ...current, country: e.target.value, state: '' }))} autoComplete="country-name" className={input} /></label>
-                  <label className="block sm:col-span-2"><span className="mb-2 block text-[10px] tracking-label uppercase text-brown/60">Address</span><input value={address.addressLine1} onChange={(e) => setAddress((current) => ({ ...current, addressLine1: e.target.value }))} autoComplete="address-line1" className={input} /></label>
-                  <label className="block sm:col-span-2"><span className="mb-2 block text-[10px] tracking-label uppercase text-brown/60">Apartment, landmark (optional)</span><input value={address.addressLine2} onChange={(e) => setAddress((current) => ({ ...current, addressLine2: e.target.value }))} autoComplete="address-line2" className={input} /></label>
-                  <label className="block"><span className="mb-2 block text-[10px] tracking-label uppercase text-brown/60">City</span><input value={address.city} onChange={(e) => setAddress((current) => ({ ...current, city: e.target.value }))} autoComplete="address-level2" className={input} /></label>
-                  <label className="block"><span className="mb-2 block text-[10px] tracking-label uppercase text-brown/60">State</span>{isIndia(address.country) ? <select value={address.state} onChange={(e) => setAddress((current) => ({ ...current, state: e.target.value }))} autoComplete="address-level1" className={input}><option value="">Select state</option>{address.state && !INDIAN_STATES.includes(address.state) && <option value={address.state}>{address.state}</option>}{INDIAN_STATES.map((state) => <option key={state} value={state}>{state}</option>)}</select> : <input value={address.state} onChange={(e) => setAddress((current) => ({ ...current, state: e.target.value }))} autoComplete="address-level1" className={input} />}</label>
-                  <label className="block"><span className="mb-2 block text-[10px] tracking-label uppercase text-brown/60">PIN code</span><input value={address.pincode} onChange={(e) => setAddress((current) => ({ ...current, pincode: e.target.value }))} autoComplete="postal-code" inputMode={isIndia(address.country) ? 'numeric' : 'text'} className={input} /></label>
+
+              <div className="mt-3 border-t border-charcoal/10 pt-8 sm:col-span-2">
+                <h3 className="font-display text-xl text-charcoal">Delivery address</h3>
+                <p className="mb-6 mt-1 text-xs text-brown/60">Where should we send your orders?</p>
+
+                <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
+                  <label className="block">
+                    <span className={label}>Full name</span>
+                    <input value={address.name} onChange={(e) => setAddress((current) => ({ ...current, name: e.target.value }))} autoComplete="name" className={input} />
+                  </label>
+                  <label className="block">
+                    <span className={label}>Phone</span>
+                    <input type="tel" value={address.phone} onChange={(e) => setAddress((current) => ({ ...current, phone: e.target.value }))} autoComplete="tel" className={input} />
+                  </label>
+                  <label className="block sm:col-span-2">
+                    <span className={label}>Address</span>
+                    <input value={address.addressLine1} onChange={(e) => setAddress((current) => ({ ...current, addressLine1: e.target.value }))} autoComplete="address-line1" className={input} />
+                  </label>
+                  <label className="block sm:col-span-2">
+                    <span className={label}>Apartment, landmark <span className="normal-case tracking-normal text-brown/50">(optional)</span></span>
+                    <input value={address.addressLine2} onChange={(e) => setAddress((current) => ({ ...current, addressLine2: e.target.value }))} autoComplete="address-line2" className={input} />
+                  </label>
+                  <label className="block">
+                    <span className={label}>City</span>
+                    <input value={address.city} onChange={(e) => setAddress((current) => ({ ...current, city: e.target.value }))} autoComplete="address-level2" className={input} />
+                  </label>
+                  <label className="block">
+                    <span className={label}>State</span>
+                    {isIndia(address.country) ? (
+                      <span className="relative block">
+                        <select value={address.state} onChange={(e) => setAddress((current) => ({ ...current, state: e.target.value }))} autoComplete="address-level1" className={`${input} cursor-pointer appearance-none pr-11`}>
+                          <option value="">Select state</option>
+                          {address.state && !INDIAN_STATES.includes(address.state) && <option value={address.state}>{address.state}</option>}
+                          {INDIAN_STATES.map((state) => <option key={state} value={state}>{state}</option>)}
+                        </select>
+                        <ChevronDown size={16} strokeWidth={1.5} aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-brown/60" />
+                      </span>
+                    ) : (
+                      <input value={address.state} onChange={(e) => setAddress((current) => ({ ...current, state: e.target.value }))} autoComplete="address-level1" className={input} />
+                    )}
+                  </label>
+                  <label className="block">
+                    <span className={label}>PIN code</span>
+                    <input value={address.pincode} onChange={(e) => setAddress((current) => ({ ...current, pincode: e.target.value }))} autoComplete="postal-code" inputMode={isIndia(address.country) ? 'numeric' : 'text'} className={input} />
+                  </label>
+                  <label className="block">
+                    <span className={label}>Country</span>
+                    <input value={address.country} onChange={(e) => setAddress((current) => ({ ...current, country: e.target.value, state: '' }))} autoComplete="country-name" className={input} />
+                  </label>
                 </div>
               </div>
-              {saveError && <p role="alert" className="sm:col-span-2 text-sm text-burgundy">{saveError}</p>}
-              <div className="sm:col-span-2 flex gap-3">
-                <button
-                  onClick={save}
-                  disabled={saving}
-                  className="bg-charcoal text-softwhite px-8 py-3 text-xs tracking-label uppercase hover:bg-burgundy transition-colors disabled:opacity-60"
-                >
-                  {saving ? 'Saving…' : 'Save'}
-                </button>
-                <button onClick={() => setEditing(false)} className="px-6 py-3 text-xs tracking-label uppercase text-brown/70">
+
+              {saveError && <p role="alert" className="border-l-2 border-burgundy bg-burgundy/5 px-4 py-3 text-sm text-burgundy sm:col-span-2">{saveError}</p>}
+
+              <div className="flex flex-col-reverse gap-3 border-t border-charcoal/10 pt-6 sm:col-span-2 sm:flex-row sm:justify-end">
+                <button type="button" onClick={() => setEditing(false)} className="h-12 border border-charcoal/20 px-8 text-xs tracking-label uppercase text-brown/80 transition-colors hover:border-charcoal">
                   Cancel
+                </button>
+                <button type="button" onClick={save} disabled={saving} className="h-12 bg-charcoal px-10 text-xs tracking-label uppercase text-softwhite transition-colors duration-300 hover:bg-burgundy disabled:opacity-60">
+                  {saving ? 'Saving…' : 'Save changes'}
                 </button>
               </div>
             </div>
@@ -326,6 +365,3 @@ export default function Account() {
     </div>
   )
 }
-
-
-
