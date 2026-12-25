@@ -125,16 +125,16 @@ export default function Product() {
 
   return (
     <div className="pt-24 md:pt-28">
-      <div className="max-w-[1600px] mx-auto px-6 md:px-10 grid md:grid-cols-2 gap-10 md:gap-16">
+      <div className="max-w-[1600px] mx-auto px-6 md:px-10 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16">
         {/* Gallery: stays on screen while the right side scrolls */}
-        <div className="md:sticky md:top-28 md:self-start md:h-[calc(100svh-8rem)]">
+        <div className="min-w-0 md:sticky md:top-28 md:self-start md:h-[calc(100svh-8rem)]">
           <RevealText className="md:h-full">
             <ProductGallery key={selectedVariant?.id ?? product.id} images={activeProduct?.images || product.images} videos={activeProduct?.videos} name={product.name} />
           </RevealText>
         </div>
 
         {/* Info: scrolls normally until everything has been read */}
-        <div className="pb-16 md:pb-24 md:pt-2">
+        <div className="min-w-0 pb-16 md:pb-24 md:pt-2 text-center md:text-left">
            <p className="text-[10px] tracking-label uppercase text-brown/50 mb-2">
             {product.collection}{product.chapter ? ` · ${product.chapter}` : ''}
           </p>
@@ -142,7 +142,7 @@ export default function Product() {
    
           <h1 className="font-display text-2xl md:text-3xl mb-1">{product.name}</h1>
           {selectedVariant ? (
-            <div className="flex flex-wrap items-center gap-2 mb-5" role="group" aria-label="Colour">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-5" role="group" aria-label="Colour">
               {(product.variants ?? []).map((variant) => {
                 const isActive = selectedVariant.id === variant.id
                 return (
@@ -166,7 +166,7 @@ export default function Product() {
             (() => {
               const swatch = product.color ? swatchFromName(product.color) : null
               return swatch ? (
-                <div className="flex items-center gap-2 mb-5" role="group" aria-label="Colour">
+                <div className="flex items-center justify-center md:justify-start gap-2 mb-5" role="group" aria-label="Colour">
                   <span
                     className="w-8 h-8 rounded-full border-2 p-1 inline-block"
                     title={product.color}
@@ -181,7 +181,7 @@ export default function Product() {
               )
             })()
           )}
-          <p className="text-lg mb-6 flex items-baseline gap-3">
+<p className="text-lg mb-6 flex flex-wrap items-baseline justify-center md:justify-start gap-3">
             <span>₹{(activeProduct?.price || 0).toLocaleString('en-IN')}</span>
             {activeProduct?.originalPrice && (
               <>
@@ -193,12 +193,12 @@ export default function Product() {
             )}
           </p>
 
-          <p className="text-sm text-brown/80 leading-relaxed mb-8 max-w-md">
+          <p className="text-sm text-brown/80 leading-relaxed mb-8 max-w-md mx-auto md:mx-0">
             {shortLine(product)}
           </p>
 
           <div className="mb-6">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-center md:justify-between gap-6 mb-3">
               <span className="text-[10px] tracking-label uppercase text-brown/50">Size</span>
               <button
                 onClick={() => setSizeGuideOpen(true)}
@@ -206,7 +206,7 @@ export default function Product() {
                 Size Guide
               </button>
             </div>
-            <div className="flex gap-2 flex-wrap">
+<div className="flex gap-2 flex-wrap justify-center md:justify-start">
               {sizes.map((s: string) => (
                 <button
                   key={s}
@@ -260,10 +260,10 @@ export default function Product() {
               <div key={a.key} className="border-b border-charcoal/10">
                 <button
                   onClick={() => setOpen(open === a.key ? null : a.key)}
-                  className="w-full flex items-center justify-between py-4 text-sm"
+                  className="relative w-full flex items-center justify-center md:justify-between px-8 md:px-0 py-4 text-sm"
                 >
                   {a.title}
-                  <m.span animate={{ rotate: open === a.key ? 180 : 0 }}>
+                  <m.span className="absolute right-0 md:static" animate={{ rotate: open === a.key ? 180 : 0 }}>
                     <ChevronDown size={15} strokeWidth={1.3} />
                   </m.span>
                 </button>
@@ -289,8 +289,8 @@ export default function Product() {
       </div>
 
       {/* Related */}
-      <div className="max-w-[1600px] mx-auto px-6 md:px-10 py-24 border-t border-charcoal/10 mt-10">
-        <p className="text-[10px] tracking-label uppercase text-brown/50 mb-8">You May Also Like</p>
+<div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-10 py-16 md:py-24 border-t border-charcoal/10 mt-10">
+        <p className="text-[10px] tracking-label uppercase text-brown/50 mb-8 text-center md:text-left">You May Also Like</p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-3 md:gap-x-6 gap-y-10">
           {related.map((p) => (
             <div key={p.id}>
