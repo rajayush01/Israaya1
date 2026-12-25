@@ -219,7 +219,7 @@ function Chapter({
           src={src}
           alt={alt}
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover md:will-change-transform"
+          className="absolute inset-0 h-full w-full object-cover object-top md:object-center md:will-change-transform"
           style={{ scale: isDesktop ? imageScale : 1 }}
         />
       </motion.div>

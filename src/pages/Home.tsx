@@ -14,15 +14,15 @@ import ReelsSection from '@/components/editorial/ReelsSection'
 
 import {CloserLook,Promises} from '../components/Sections'
 import { useCatalog } from '@/lib/catalog'
-import DataLoader from '@/components/ui/DataLoader'
+// import DataLoader from '@/components/ui/DataLoader'
 
 export default function Home() {
-  const { marqueeText, loading } = useCatalog()
+  const { marqueeText } = useCatalog()
 
   return (
     <>
       <Hero />
-      {loading ? <DataLoader label="" className="py-6" /> : marqueeText ? <Marquee text={marqueeText} /> : null}
+      <Marquee text={marqueeText}/>
       {/* <StorefrontBanners />  */}
       <BrandIntro />
       {/* <FeaturedCollection /> */}
