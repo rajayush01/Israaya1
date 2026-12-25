@@ -134,7 +134,7 @@ export default function Product() {
         </div>
 
         {/* Info: scrolls normally until everything has been read */}
-        <div className="min-w-0 pb-16 md:pb-24 md:pt-2 text-center md:text-left">
+        <div className="min-w-0 pb-16 md:pb-24 md:pt-2 text-left md:text-left">
            <p className="text-[10px] tracking-label uppercase text-brown/50 mb-2">
             {product.collection}{product.chapter ? ` · ${product.chapter}` : ''}
           </p>
@@ -142,7 +142,7 @@ export default function Product() {
    
           <h1 className="font-display text-2xl md:text-3xl mb-1">{product.name}</h1>
           {selectedVariant ? (
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-5" role="group" aria-label="Colour">
+            <div className="flex flex-wrap items-center justify-start md:justify-start gap-2 mb-5" role="group" aria-label="Colour">
               {(product.variants ?? []).map((variant) => {
                 const isActive = selectedVariant.id === variant.id
                 return (
@@ -166,7 +166,7 @@ export default function Product() {
             (() => {
               const swatch = product.color ? swatchFromName(product.color) : null
               return swatch ? (
-                <div className="flex items-center justify-center md:justify-start gap-2 mb-5" role="group" aria-label="Colour">
+                <div className="flex items-center justify-start md:justify-start gap-2 mb-5" role="group" aria-label="Colour">
                   <span
                     className="w-8 h-8 rounded-full border-2 p-1 inline-block"
                     title={product.color}
@@ -181,7 +181,7 @@ export default function Product() {
               )
             })()
           )}
-<p className="text-lg mb-6 flex flex-wrap items-baseline justify-center md:justify-start gap-3">
+<p className="text-lg mb-6 flex flex-wrap items-baseline justify-start md:justify-start gap-3">
             <span>₹{(activeProduct?.price || 0).toLocaleString('en-IN')}</span>
             {activeProduct?.originalPrice && (
               <>
@@ -198,7 +198,7 @@ export default function Product() {
           </p>
 
           <div className="mb-6">
-            <div className="flex items-center justify-center md:justify-between gap-6 mb-3">
+            <div className="flex items-center justify-start md:justify-between gap-6 mb-3">
               <span className="text-[10px] tracking-label uppercase text-brown/50">Size</span>
               <button
                 onClick={() => setSizeGuideOpen(true)}
@@ -206,7 +206,7 @@ export default function Product() {
                 Size Guide
               </button>
             </div>
-<div className="flex gap-2 flex-wrap justify-center md:justify-start">
+<div className="flex gap-2 flex-wrap justify-start md:justify-start">
               {sizes.map((s: string) => (
                 <button
                   key={s}
@@ -260,7 +260,7 @@ export default function Product() {
               <div key={a.key} className="border-b border-charcoal/10">
                 <button
                   onClick={() => setOpen(open === a.key ? null : a.key)}
-                  className="relative w-full flex items-center justify-center md:justify-between px-8 md:px-0 py-4 text-sm"
+                  className="relative w-full flex items-center justify-start md:justify-between px-8 md:px-0 py-4 text-sm"
                 >
                   {a.title}
                   <m.span className="absolute right-0 md:static" animate={{ rotate: open === a.key ? 180 : 0 }}>
