@@ -212,7 +212,7 @@ function Chapter({
 <motion.div
   className={`relative z-20 w-full self-start overflow-hidden md:sticky md:top-0 md:h-svh md:w-1/2 ${
     side === "right" ? "md:order-2" : ""
-  }`}
+  } ${first ? "hidden md:block" : ""}`}
   style={{ clipPath: isDesktop ? clipPath : "none" }}
 >
   <motion.img
