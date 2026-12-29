@@ -296,41 +296,43 @@ function ClosingCard() {
   const scale = useTransform(p, [0, 1], [1.18, 1]);
 
   return (
-  <section ref={ref} className={`relative z-10 md:h-[180svh] ${STAGE_SHADOW}`}>
-    <div
-      className="relative w-full p-3 md:sticky md:top-0 md:h-svh md:p-6"
-      style={{ backgroundColor: CREAM }}
+    <section
+      ref={ref}
+      className={`relative z-10 md:h-[180svh] ${STAGE_SHADOW}`}
     >
-      <div className="relative w-full overflow-hidden md:h-full">
-        <motion.img
-          src={IMG.closing}
-          alt="Israaya, made in India, made for the world"
-          decoding="async"
-          className="block h-auto w-full md:h-full md:object-cover md:will-change-transform"
-          style={{ scale: isDesktop ? scale : 1 }}
-        />
-        <div className="absolute inset-0 hidden bg-gradient-to-t from-black/55 via-black/5 to-transparent md:block" />
-        <div className="bg-charcoal px-5 py-8 md:absolute md:bottom-14 md:left-12 md:right-6 md:bg-transparent md:p-0">
-          <Fade p={p} from={isDesktop ? 0.6 : 0.3} to={isDesktop ? 1.2 : 0.7}>
-            <h2 className="font-display text-[9vw] leading-[1.05] text-white md:text-[3.4vw]">
-              Made in India,
-              <br />
-              made for the world.
-            </h2>
-          </Fade>
-          <Fade p={p} from={isDesktop ? 0.8 : 0.5} to={isDesktop ? 1.4 : 0.9}>
-            <p className="mt-5 max-w-md text-sm leading-relaxed text-white/85 md:text-base">
-              This is India&rsquo;s craft, made by India&rsquo;s hands, for the
-              world.
-            </p>
-          </Fade>
+      <div
+        className="relative w-full p-3 md:sticky md:top-0 md:p-6"
+        style={{ height: "100svh", backgroundColor: CREAM }}
+      >
+        <div className="relative h-full w-full overflow-hidden">
+          <motion.img
+            src={IMG.closing}
+            alt="Israaya, made in India, made for the world"
+            decoding="async"
+            className="h-full w-full object-cover md:will-change-transform"
+            style={{ scale: isDesktop ? scale : 1 }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
+          <div className="absolute bottom-8 left-6 right-6 md:bottom-14 md:left-12">
+            <Fade p={p} from={isDesktop ? 0.6 : 0.3} to={isDesktop ? 1.2 : 0.7}>
+              <h2 className="font-display text-[9vw] leading-[1.05] text-white md:text-[3.4vw]">
+                Made in India,
+                <br />
+                made for the world.
+              </h2>
+            </Fade>
+            <Fade p={p} from={isDesktop ? 0.8 : 0.5} to={isDesktop ? 1.4 : 0.9}>
+              <p className="mt-5 max-w-md text-sm leading-relaxed text-white/85 md:text-base">
+                This is India&rsquo;s craft, made by India&rsquo;s hands, for
+                the world.
+              </p>
+            </Fade>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
 }
-
 /* ------------------------------------------------------------------ */
 /* Content                                                             */
 /* ------------------------------------------------------------------ */
@@ -473,16 +475,20 @@ export default function About() {
   return (
     <main className="relative">
       {/* ============ HERO ============ */}
-<div className="relative z-0 w-full overflow-hidden md:sticky md:top-0 md:h-svh">
+{/* ============ HERO ============ */}
+<div
+  className="relative z-0 w-full overflow-hidden md:sticky md:top-0"
+  style={{ height: "100svh" }}
+>
   <motion.img
     src={IMG.hero}
     alt="Israaya"
-    className="block h-auto w-full md:h-full md:object-cover md:will-change-transform"
+    className="h-full w-full object-cover md:will-change-transform"
     style={{ scale: isDesktop ? heroScale : 1 }}
   />
-  <div className="absolute inset-0 hidden bg-gradient-to-t from-black/50 via-transparent to-black/20 md:block" />
+  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20" />
   <motion.div
-    className="flex items-end justify-between bg-charcoal px-6 py-8 md:absolute md:inset-x-0 md:bottom-0 md:bg-transparent md:px-12 md:pb-14 md:pt-0"
+    className="absolute inset-x-0 bottom-0 flex items-end justify-between px-6 pb-10 md:px-12 md:pb-14"
     style={{ opacity: isDesktop ? heroTextOpacity : 1 }}
   >
     <div>
