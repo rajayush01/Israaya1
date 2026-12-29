@@ -583,22 +583,7 @@ export default function Testimonials() {
               {/* Stitched frame */}
               <div className="testimonial-stitch absolute inset-[9px] md:inset-[11px] pointer-events-none" />
 
-              {/* Corner ornaments */}
-              <span className="testimonial-ornament ornament-tl top-2 left-2">
-                ✳︎
-              </span>
-
-              <span className="testimonial-ornament ornament-tr top-2 right-2">
-                ✳︎
-              </span>
-
-              <span className="testimonial-ornament ornament-bl bottom-2 left-2">
-                ✳︎
-              </span>
-
-              <span className="testimonial-ornament ornament-br bottom-2 right-2">
-                ✳︎
-              </span>
+              
 
               {/* Quote */}
               <div className="relative z-10">
