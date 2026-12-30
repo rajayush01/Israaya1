@@ -284,7 +284,11 @@ export default function Account() {
                 <li key={order._id} className="border border-charcoal/10 bg-softwhite p-5 md:p-6">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="font-display text-lg">{order.orderNumber}</p>
+                      {/* <p className="font-display text-lg">{order.orderNumber}</p> */}
+
+                       <p className="font-sans text-sm md:text-base font-semibold tracking-wider text-charcoal">
+  #{order.orderNumber}
+</p>
                       <p className="text-xs text-brown/60 mt-1">
                         {new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                         {' · '}
