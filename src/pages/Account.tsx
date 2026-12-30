@@ -287,7 +287,7 @@ export default function Account() {
                       {/* <p className="font-display text-lg">{order.orderNumber}</p> */}
 
                        <p className="font-sans text-sm md:text-base font-semibold tracking-wider text-charcoal">
-  #{order.orderNumber}
+  {order.orderNumber}
 </p>
                       <p className="text-xs text-brown/60 mt-1">
                         {new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
